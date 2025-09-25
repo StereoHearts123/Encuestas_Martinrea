@@ -1,0 +1,279 @@
+@model IEnumerable<EncuestasMartinreaEstampados.Models.PreguntaEncuesta>
+
+@{
+  ViewBag.Title = "Index";
+
+}
+
+
+<style>
+  .titulos{
+      font-weight:600;
+
+  }
+
+.divchecks{
+    
+    margin-top:20px;
+}
+  .container {
+    
+  }
+
+  .TableChecks {
+    border-collapse: separate;
+    border-spacing: 70px 5px;
+  }
+
+  .datagrid tableC {
+    border-collapse: collapse;
+    text-align: left;
+    width: 100%;
+  }
+
+  .datagrid {
+    font: normal 12px/150% Arial, Helvetica, sans-serif;
+    background: #fff;
+    overflow: hidden;
+    border: 1px solid #006699;
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    border-radius: 3px;
+  }
+
+    .datagrid tableC td, .datagrid table th {
+      padding: 3px 10px;
+    }
+
+    .datagrid tableC thead th {
+      background: -webkit-gradient( linear, left top, left bottom, color-stop(0.05, #006699), color-stop(1, #00557F) );
+      background: -moz-linear-gradient( center top, #006699 5%, #00557F 100% );
+      filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#006699', endColorstr='#00557F');
+      background-color: #006699;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: bold;
+      border-left: 1px solid #0070A8;
+    }
+
+      .datagrid tableC thead th:first-child {
+        border: none;
+      }
+
+    .datagrid tableC tbody td {
+      color: #00557F;
+      border-left: 1px solid #E1EEF4;
+      font-size: 12px;
+      font-weight: normal;
+    }
+
+    .datagrid tableC tbody .alt td {
+      background: #E1EEf4;
+      color: #00557F;
+    }
+
+    .datagrid tableC tbody td:first-child {
+      border-left: none;
+    }
+
+    .datagrid tableC tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .datagrid tableC tfoot td div {
+      border-top: 1px solid #006699;
+      background: #E1EEf4;
+    }
+
+    .datagrid tableC tfoot td {
+      padding: 0;
+      font-size: 12px
+    }
+
+      .datagrid tableC tfoot td div {
+        padding: 2px;
+      }
+
+      .datagrid tableC tfoot td ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        text-align: right;
+      }
+
+    .datagrid tableC tfoot li {
+      display: inline;
+    }
+
+      .datagrid tableC tfoot li a {
+        text-decoration: none;
+        display: inline-block;
+        padding: 2px 8px;
+        margin: 1px;
+        color: #FFFFFF;
+        border: 1px solid #006699;
+        -webkit-border-radius: 3px;
+        -moz-border-radius: 3px;
+        border-radius: 3px;
+        background: -webkit-gradient( linear, left top, left bottom, color-stop(0.05, #006699), color-stop(1, #00557F) );
+        background: -moz-linear-gradient( center top, #006699 5%, #00557F 100% );
+        filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#006699', endColorstr='#00557F');
+        background-color: #006699;
+      }
+
+    .datagrid tableC tfoot ul.active, .datagrid tableC tfoot ul a:hover {
+      text-decoration: none;
+      border-color: #00557F;
+      color: #FFFFFF;
+      background: none;
+      background-color: #006699;
+    }
+
+  .btn btn-primary btn-sm {
+    text-align: center;
+    align-items: center;
+  }
+
+  .divchecks {
+    position: relative;
+  }
+
+  #botonchecks {
+    position: absolute;
+    left: 45%;
+  }
+</style>
+
+<div class="wrapper wrapper-content animated fadeInRight" id="todo">
+
+
+  <div class="ibox-title" id="todo2">
+    <h5>Asignación De Departamento</h5>
+    <div class="ibox-tools">
+    </div>
+  </div>
+
+  <div class="ibox-content m-b-sm border-bottom">
+
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <div class="container">
+      <div class="row">
+        <div class="col-sm-6 col-md-12">
+          <div class="table-responsive">
+
+
+
+            <table id="tableC" class="table">
+              <thead>
+                <tr class="titulos">
+
+
+                  <td>Pregunta</td>
+                  <td>Mes</td>
+
+
+                </tr>
+
+              </thead>
+
+              <tbody>
+                @foreach (var encuesta in Model)
+                {
+
+                  <tr>
+
+                    <td>@encuesta.Pregunta</td>
+                    <td>@encuesta.Mes</td>
+
+
+                  </tr>
+                }
+
+              </tbody>
+
+
+
+            </table>
+
+            <br />
+
+
+
+
+            @using (Html.BeginForm("SetEncuesta", "DatasInsert", FormMethod.Post, new { @class = "form-horizontal", role = "form" }))
+            {
+              foreach (var item in Model.Take(1))
+              {
+                <input type="text" value="@item.Id" name="NombreEn" hidden />
+                <input type="text" value="@item.Mes" name="Mes" hidden /> }
+              <div class="divchecks">
+                <table class="TableChecks">
+                  <tr>
+                    <td><label><input type="checkbox" name="IT" value="1" />IT </label></td>
+                    <td><label><input type="checkbox" name="Ingenieria" value="2" />Ingenieria </label></td>
+                    <td><label><input type="checkbox" name="Ensamble1" value="3" />Ensamble 1 </label></td>
+                    <td><label><input type="checkbox" name="HR" value="4" />HR </label></td>
+                    <td><label><input type="checkbox" name="MttoPrensas" value="5" />Mtto Prensas </label></td>
+                  </tr>
+
+                  <tr>
+                    <td><label><input type="checkbox" name="CadenaDeSuministros" value="22" />Cadena de suministros</label></td>
+                    <td><label><input type="checkbox" name="Proyectos" value="7" />Proyectos </label></td>
+                    <td><label><input type="checkbox" name="Calidad" value="9" />Calidad </label></td>
+                    <td><label><input type="checkbox" name="ToolRoom" value="10" />ToolRoom </label></td>
+                    <td> <label><input type="checkbox" name="Finanzas" value="11" />Finanzas </label></td>
+                  </tr>
+                  <tr>
+                    <td><label><input type="checkbox" name="Gerencia" value="12" />Gerencia </label></td>
+                    <td><label><input type="checkbox" name="IngenieriaHS" value="13" />Ingenieria HS </label></td>
+                    <td><label><input type="checkbox" name="NuevosNegocios" value="14" />Nuevos Negocios </label></td>
+                    <td><label><input type="checkbox" name="Ensamble2" value="15" />Ensamble 2 </label></td>
+                    <td><label><input type="checkbox" name="Ensamble3" value="16" />Ensamble 3 </label></td>
+                  </tr>
+                  <tr>
+                    <td> <label><input type="checkbox" name="PrensasChicas1-7" value="17" />Prensas Chicas 1-7 </label></td>
+                    <td><label><input type="checkbox" name="PrensasGrandes8-11" value="18" />Prensas Grandes 8-11 </label></td>
+                    <td><label><input type="checkbox" name="HotStamping" value="19" />Hot Stamping </label></td>
+                    <td><label><input type="checkbox" name="MttoHS" value="20" />Mtto HS</label></td>
+                    <td><label><input type="checkbox" name="MttoEnsamble" value="21" />Mtto Ensamble </label></td>
+                  </tr>
+
+                  <tr>
+                    <td><label><input type="checkbox" name="General" value="23" />General </label></td>
+                  </tr>
+
+                </table>
+
+                <button class="btn btn-primary btn-sm" typeof="reset" id="botonchecks">Asignar</button>
+              </div>
+            }
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  
+
+
+  <!-- Script para Generar Promedios por Columnas -->
+
+
+
+  <environment names="Development">
+    <script src="@Url.Content("~/lib/jquery/dist/jquery.js")"></script>
+    <script src="@Url.Content("~/lib/Popper/popper.min.js")"></script>
+    <script src="@Url.Content("~/lib/bootstrap/dist/js/bootstrap.js")"></script>
+    <script src="@Url.Content("~/lib/metisMenu/dist/jquery.metisMenu.js")"></script>
+    <script src="@Url.Content("~/lib/slimScroll/jquery.slimscroll.js")"></script>
+    <script src="@Url.Content("~/lib/pace/pace.js")"></script>
+    <script src="@Url.Content("~/js/script.js")" (asp-append-version="true" )"></script>
+
+    <!-- Only for demo purpose -->
+    <script src="@Url.Content("~/js/skin.config.js")"></script>
+  </environment>
+

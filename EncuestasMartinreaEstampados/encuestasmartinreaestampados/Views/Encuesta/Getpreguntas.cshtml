@@ -1,0 +1,352 @@
+@model IEnumerable<EncuestasMartinreaEstampados.Models.IdDep>
+@using System;
+@using System.Collections.Generic;
+@using System.Data;
+@using System.Web;
+@using System.Web.Mvc;
+@using System.Web.Security;
+@using EncuestasMartinreaEstampados.Class;
+@using System.Globalization;
+
+
+@{string ID = Session["PswUser"].ToString();
+  DataSet adminusers = GetInfoEncuesta.GetAllUsersAdmin(ID);
+
+  if (adminusers.Tables[0].Rows.Count > 0)
+  {
+    foreach (DataRow adminrow in adminusers.Tables[0].Rows)
+    {
+
+      string num_emp = adminrow["Num_Emp"].ToString();
+
+      if (ID == num_emp)
+      {
+        Layout = "~/Views/Shared/_Layout.cshtml";
+      }
+
+
+    }
+  }
+  else
+  {
+    Layout = "~/Views/Shared/_Layout 2.cshtml";
+  }
+
+
+
+  String NumeroEmp = Session["PswUser"].ToString();
+  DataSet GetValorUser = null;
+  GetValorUser = GetInfoEncuesta.GetLog(NumeroEmp.ToString());
+
+
+  if (GetValorUser != null)
+  {
+    if (GetValorUser.Tables.Count > 0)
+    {
+      if (GetValorUser.Tables[0].Rows.Count > 0)
+      {
+
+        foreach (DataRow row1 in GetValorUser.Tables[0].Rows)
+        {
+          CultureInfo ci = new CultureInfo("es-ES");
+          DateTime fecha = DateTime.Now;
+          string mes = fecha.ToString("MMMM", ci);
+          string Status = row1["Status"].ToString();
+          string Mes = row1["Mes"].ToString();
+          string Num = row1["NumEmpleado"].ToString();
+          string IdDepto = row1["Id_Dpto"].ToString();
+          int IDdepto = Int32.Parse(IdDepto);
+          int StatusInt = Int32.Parse(Status);
+          string Dep = Session["Id_Dpto"].ToString();
+
+          int CompDep = Int32.Parse(Dep);
+          //log estatus segun por el mes
+          if (StatusInt == 1 && Mes == mes.ToUpper() && IDdepto == CompDep)
+          {
+
+         
+            if (adminusers.Tables[0].Rows.Count > 0)
+            {
+              foreach (DataRow adminrow in adminusers.Tables[0].Rows)
+              {
+
+                string num_emp = adminrow["Num_Emp"].ToString();
+
+                if (NumeroEmp == num_emp)
+                {
+                  Response.Redirect("~/Dashboard/administrator?Error=1");
+                }
+
+
+              }
+            }
+            else
+            {
+              Response.Redirect("~/Dashboard/User?Error=1");
+            }
+
+          }
+
+        }
+      }
+    }
+  }
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+<environment names="Development">
+  <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.css" )" />
+  <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.css" )" />
+  <link rel="stylesheet" href="@Url.Content("~/css/animate.css" )" />
+  <link rel="stylesheet" href="@Url.Content("~/css/style.css")" />
+</environment>
+<environment names="Staging,Production">
+  <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.min.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.min.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/css/animate.css" )" />
+  <link rel="stylesheet" href="@Url.Content("~/css/style.css" )" (asp-append-version="true" )" />
+</environment>
+
+<div class="row wrapper border-bottom white-bg page-heading">
+  <div class="col-sm-4">
+    <h2>Conteste Atentamente Las preguntas</h2>
+
+  </div>
+  <div class="col-sm-8">
+
+  </div>
+</div>
+
+<div class="wrapper wrapper-content animated fadeInUp">
+
+  @using (Html.BeginForm("SetData", "SetPreguntas", FormMethod.Post, new { @class = "form-horizontal", role = "form" }))
+  {
+    foreach (var item in Model)
+    {
+
+
+      try
+      {
+        DataSet GetValor1 = null;
+        GetValor1 = GetInfoEncuesta.GetPreguntaInfo(item.id);
+
+        if (GetValor1 != null)
+        {
+          if (GetValor1.Tables.Count > 0)
+          {
+            if (GetValor1.Tables[0].Rows.Count > 0)
+            {
+
+              foreach (DataRow row1 in GetValor1.Tables[0].Rows)
+              {
+
+                string NameEncuesta = row1["Nombre"].ToString();
+                string Fecha = row1["Fecha_Alta"].ToString();
+
+                <div class="faq-item">
+                  <div class="row">
+                    <div class="col-sm-4">
+                      <div class="form-group">
+                        <label class="col-form-labe" for="status">MES  </label>
+                        <input type="text" id="status" name="Fecha" readonly="readonly" value="@Fecha" class="form-control">
+
+
+
+                      </div>
+
+                    </div>
+                    <div class="col-sm-4">
+                      <div class="form-group">
+                        <label class="col-form-labe" for="status">ENCUESTA </label>
+                        <input type="text" id="status" name="Name" readonly="readonly" value=" @NameEncuesta" class="form-control">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            }
+          }
+        }
+      }
+      catch
+      {
+
+      }
+
+
+      try
+      {
+        DataSet GetValor = null;
+        GetValor = GetInfoEncuesta.GetPregunta(item.id);
+
+        if (GetValor != null)
+        {
+          if (GetValor.Tables.Count > 0)
+          {
+            if (GetValor.Tables[0].Rows.Count > 0)
+            {
+
+              foreach (DataRow row in GetValor.Tables[0].Rows)
+              {
+                string id = row["Id_Encuesta"].ToString();
+                string Desc = row["Pregunta"].ToString();
+                string NameEncuesta = row["Nombre"].ToString();
+                string Fecha = row["FEcha_Alta"].ToString();
+
+
+                <div class="faq-item">
+                  <div class="row">
+
+                    <div class="col-md-7">
+
+                      <a data-toggle="collapse" class="faq-question" name="@id">@Desc</a>
+
+                    </div>
+                    <div class="col-md-3">
+
+                      <select name="Id_Respuesta" id="options" class="select2_demo_1 form-control validar_form">
+                        <option value="0">Seleccione Respuesta</option>
+                        @try
+                        {
+                          DataSet GetValor1 = null;
+                          GetValor1 = GetInfoEncuesta.GetRespuesta();
+
+                          if (GetValor1 != null)
+                          {
+                            if (GetValor1.Tables.Count > 0)
+                            {
+                              if (GetValor1.Tables[0].Rows.Count > 0)
+                              {
+
+                                foreach (DataRow row1 in GetValor1.Tables[0].Rows)
+                                {
+                                  string id1 = row1["Id_respuesta"].ToString();
+                                  string Desc1 = row1["Respuesta"].ToString();
+
+
+                                  <option Value="@id1">@Desc1</option>
+                                }
+                              }
+                            }
+
+                          }
+                          else
+                          {
+
+                            ViewBag.Message = "Recurso No Disponible";
+
+                          }
+                        }
+                        catch (Exception ex)
+                        {
+                          //lst_destino.Visible = false;
+                          //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "ImprimirEtiquetaM.cmb.NumerosdeParte-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
+                        }
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+              }
+            }
+          }
+
+        }
+        else
+        {
+
+          ViewBag.Message = "Recurso No Disponible";
+
+        }
+      }
+      catch (Exception ex)
+      {
+        //lst_destino.Visible = false;
+        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "ImprimirEtiquetaM.cmb.NumerosdeParte-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
+      }
+
+
+    }
+    <br />
+    <button class="btn btn-primary btn-sm" id="validate" type="submit" typeof="reset">Save changes</button>
+    <br />
+  }
+
+
+  <br />
+</div>
+@section Scripts {
+  <script type="text/javascript">
+    $('#validate').click(function () {
+
+      if ($('#options').val().trim() === '' || $('#options').val().trim() === '0') {
+        alert('Debe seleccionar una opción');
+        return false;
+
+      } else {
+        alert('Campo correcto');
+      }
+    });
+  </script>
+}
+
+<environment names="Development">
+  <script src="@Url.Content("~/lib/jquery/dist/jquery.js")"></script>
+  <script src="@Url.Content("~/lib/Popper/popper.min.js")"></script>
+  <script src="@Url.Content("~/lib/bootstrap/dist/js/bootstrap.js")"></script>
+  <script src="@Url.Content("~/lib/metisMenu/dist/jquery.metisMenu.js")"></script>
+  <script src="@Url.Content("~/lib/slimScroll/jquery.slimscroll.js")"></script>
+  <script src="@Url.Content("~/lib/pace/pace.js")"></script>
+  <script src="@Url.Content("~/js/script.js")" (asp-append-version="true" )"></script>
+
+  <!-- Only for demo purpose -->
+  <script src="@Url.Content("~/js/skin.config.js")"></script>
+</environment>
+
+@section Styles {
+  <environment names="Development">
+    <link rel="stylesheet" href="~/lib/iCheck/custom.css" />
+    <link rel="stylesheet" href="~/lib/clockpicker/clockpicker.css" />
+    <link rel="stylesheet" href="~/lib/daterangepicker/daterangepicker-bs3.css" />
+    <link rel="stylesheet" href="~/lib/switchery/switchery.css" />
+    <link rel="stylesheet" href="~/lib/ionRangeSlider/ion.rangeSlider.css" />
+    <link rel="stylesheet" href="~/lib/colorpicker/bootstrap-colorpicker.min.css" />
+    <link rel="stylesheet" href="~/lib/nouslider/jquery.nouislider.css" />
+    <link rel="stylesheet" href="~/lib/awesome-bootstrap-checkbox/awesome-bootstrap-checkbox.css" />
+    <link rel="stylesheet" href="~/lib/jasny-bootstrap/dist/css/jasny-bootstrap.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-datepicker/dist/css/datepicker3.css" />
+    <link rel="stylesheet" href="~/lib/cropper/dist/cropper.min.css" />
+    <link rel="stylesheet" href="~/lib/select2/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="~/lib/select2/dist/css/select2-bootstrap4.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-touchspin/dist/jquery.bootstrap-touchspin.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-tagsinput/bootstrap-tagsinput.css" />
+  </environment>
+  <environment names="Staging,Production">
+    <link rel="stylesheet" href="~/lib/iCheck/custom.css" />
+    <link rel="stylesheet" href="~/lib/clockpicker/clockpicker.css" />
+    <link rel="stylesheet" href="~/lib/daterangepicker/daterangepicker-bs3.css" />
+    <link rel="stylesheet" href="~/lib/switchery/switchery.css" />
+    <link rel="stylesheet" href="~/lib/ionRangeSlider/ion.rangeSlider.css" />
+    <link rel="stylesheet" href="~/lib/colorpicker/bootstrap-colorpicker.min.css" />
+    <link rel="stylesheet" href="~/lib/nouslider/jquery.nouislider.css" />
+    <link rel="stylesheet" href="~/lib/awesome-bootstrap-checkbox/awesome-bootstrap-checkbox.css" />
+    <link rel="stylesheet" href="~/lib/jasny-bootstrap/dist/css/jasny-bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-datepicker/dist/css/datepicker3.css" />
+    <link rel="stylesheet" href="~/lib/cropper/dist/cropper.min.css" />
+    <link rel="stylesheet" href="~/lib/select2/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="~/lib/select2/dist/css/select2-bootstrap4.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-touchspin/dist/jquery.bootstrap-touchspin.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-tagsinput/bootstrap-tagsinput.css" />
+  </environment>
+}
