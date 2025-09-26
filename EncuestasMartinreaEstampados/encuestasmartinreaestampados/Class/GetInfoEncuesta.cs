@@ -4,266 +4,255 @@ using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 
-
 namespace EncuestasMartinreaEstampados.Class
 {
   public class GetInfoEncuesta
   {
-
-    public static DataSet GetCargaDpto()//D2XX
+    public static DataSet GetCargaDpto()
     {
-      //Creacion de instacia de conexion
-      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
-      DataSet ds = null;
-      try
-      {
-        //Parametros para Store Procedure
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
 
-        //Peticion de datos a Store procedure
-        ds = SqlHelper.ExecuteDataset(conn, "SP_GetDpto");
-      }
-      catch (Exception ex)
+      using (SqlConnection conn = new SqlConnection(connectionString))
       {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
+        try
+        {
+          ds = SqlHelper.ExecuteDataset(conn, "SP_GetDpto");
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetCargaDpto: {ex.Message}");
+          throw;
+        }
       }
-      conn.Close();
       return ds;
-
-    }
-    public static DataSet GetLog(string NumEmp)//D2XX
-    {
-      //Creacion de instacia de conexion
-      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
-      DataSet ds = null;
-      try
-      {
-        //Parametros para Store Procedure
-        SqlParameter[] parameter = new SqlParameter[1];
-        parameter[0] = new SqlParameter("@NumEmpleado", NumEmp);
-        //Peticion de datos a Store procedure
-        ds = SqlHelper.ExecuteDataset(conn, "[dbo].[GetLog]", parameter);
-      }
-      catch (Exception ex)
-      {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
-      }
-      conn.Close();
-      return ds;
-
-    }
-    public static DataSet GetRespuesta()//D2XX
-    {
-      //Creacion de instacia de conexion
-      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
-      DataSet ds = null;
-      try
-      {
-        //Parametros para Store Procedure
-
-        //Peticion de datos a Store procedure
-        ds = SqlHelper.ExecuteDataset(conn, "GetRespuesta");
-      }
-      catch (Exception ex)
-      {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
-      }
-      conn.Close();
-      return ds;
-
-    }
-    public static DataSet GetPregunta(string Id_dpto)//D2XX
-    {
-      //Creacion de instacia de conexion
-      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
-      DataSet ds = null;
-
-      try
-      {
-        //Parametros para Store Procedure
-        SqlParameter[] parameter = new SqlParameter[1];
-        parameter[0] = new SqlParameter("@Id_Dpto", Id_dpto);
-
-        //Peticion de datos a Store procedure
-        ds = SqlHelper.ExecuteDataset(conn, "GetPregunta", parameter);
-      }
-      catch (Exception ex)
-      {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
-      }
-      conn.Close();
-      return ds;
-
     }
 
-
-    public static DataSet GetPreguntaInfo(string Id_dpto)//D2XX
+    public static DataSet GetLog(string NumEmp)
     {
-      //Creacion de instacia de conexion
-      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
-      DataSet ds = null;
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
 
-      try
+      using (SqlConnection conn = new SqlConnection(connectionString))
       {
-        //Parametros para Store Procedure
-        SqlParameter[] parameter = new SqlParameter[1];
-        parameter[0] = new SqlParameter("@Id_Dpto", Id_dpto);
-
-
-        //Peticion de datos a Store procedure
-        ds = SqlHelper.ExecuteDataset(conn, "GetInfoPregunta", parameter);
+        try
+        {
+          SqlParameter[] parameters = new SqlParameter[1];
+          parameters[0] = new SqlParameter("@NumEmpleado", NumEmp);
+          ds = SqlHelper.ExecuteDataset(conn, "[dbo].[GetLog]", parameters);
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetLog: {ex.Message}");
+          throw;
+        }
       }
-      catch (Exception ex)
-      {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
-      }
-      conn.Close();
       return ds;
-
-    }
-    public static DataSet GetReporte(string Id_dpto, string Id_Pregunta)//D2XX
-    {
-      //Creacion de instacia de conexion
-      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
-      DataSet ds = null;
-      try
-      {
-        //Parametros para Store Procedure
-        SqlParameter[] parameter = new SqlParameter[2];
-        parameter[0] = new SqlParameter("@Id_Dpto", Id_dpto);
-        parameter[1] = new SqlParameter("@Id_Pregunta", Id_Pregunta);
-        //Peticion de datos a Store procedure
-        ds = SqlHelper.ExecuteDataset(conn, "ReporteNew", parameter);
-      }
-      catch (Exception ex)
-      {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
-      }
-      conn.Close();
-      return ds;
-
     }
 
-    public static DataSet GetInfoEncuestas(string Id_dpto, string Id_Mes)//D2XX
+    public static DataSet GetRespuesta()
     {
-      //Creacion de instacia de conexion
-      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
-      DataSet ds = null;
-      try
-      {
-        //Parametros para Store Procedure
-        SqlParameter[] parameter = new SqlParameter[2];
-        parameter[0] = new SqlParameter("@Id_Dpto", Id_dpto);
-        parameter[1] = new SqlParameter("@Fecha_Alta", Id_Mes);
-        //Peticion de datos a Store procedure
-        ds = SqlHelper.ExecuteDataset(conn, "SP_SelectEncuesta", parameter);
-      }
-      catch (Exception ex)
-      {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
-      }
-      conn.Close();
-      return ds;
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
 
+      using (SqlConnection conn = new SqlConnection(connectionString))
+      {
+        try
+        {
+          ds = SqlHelper.ExecuteDataset(conn, "GetRespuesta");
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetRespuesta: {ex.Message}");
+          throw;
+        }
+      }
+      return ds;
     }
 
-    public static DataSet GetStatus(string Status)//D2XX
+    public static DataSet GetPregunta(string Id_dpto)
     {
-      //Creacion de instacia de conexion
-      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
-      DataSet ds = null;
-      try
-      {
-        //Parametros para Store Procedure
-        SqlParameter[] parameter = new SqlParameter[1];
-        parameter[0] = new SqlParameter("@NumEmplado", Status);
-        //Peticion de datos a Store procedure
-        ds = SqlHelper.ExecuteDataset(conn, "SP_GetStatus", parameter);
-      }
-      catch (Exception ex)
-      {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
-      }
-      conn.Close();
-      return ds;
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
 
+      using (SqlConnection conn = new SqlConnection(connectionString))
+      {
+        try
+        {
+          SqlParameter[] parameters = new SqlParameter[1];
+          parameters[0] = new SqlParameter("@Id_Dpto", Id_dpto);
+          ds = SqlHelper.ExecuteDataset(conn, "GetPregunta", parameters);
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetPregunta: {ex.Message}");
+          throw;
+        }
+      }
+      return ds;
     }
 
-
-    public static DataSet GetNombreEncuesta()//D2XX
+    public static DataSet GetPreguntaInfo(string Id_dpto)
     {
-      //Creacion de instacia de conexion
-      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
-      DataSet ds = null;
-      try
-      {
-        //Parametros para Store Procedure
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
 
-        //Peticion de datos a Store procedure
-        ds = SqlHelper.ExecuteDataset(conn, "GetNombreEncuesta");
-      }
-      catch (Exception ex)
+      using (SqlConnection conn = new SqlConnection(connectionString))
       {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
+        try
+        {
+          SqlParameter[] parameters = new SqlParameter[1];
+          parameters[0] = new SqlParameter("@Id_Dpto", Id_dpto);
+          ds = SqlHelper.ExecuteDataset(conn, "GetInfoPregunta", parameters);
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetPreguntaInfo: {ex.Message}");
+          throw;
+        }
       }
-      conn.Close();
       return ds;
-
     }
 
-
-    public static DataSet ObtenerPregunta(String id)//D2XX
+    public static DataSet GetReporte(string Id_dpto, string Id_Pregunta)
     {
-      //Creacion de instacia de conexion
-      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
-      DataSet ds = null;
-      try
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
+
+      using (SqlConnection conn = new SqlConnection(connectionString))
       {
-
-        //MessageBox.Show(id);
-        SqlParameter[] parameter = new SqlParameter[1];
-
-        parameter[0] = new SqlParameter("@Nombre", id);
-        ds = SqlHelper.ExecuteDataset(conn, "GetPreguntaTemp", parameter);
-
-
+        try
+        {
+          SqlParameter[] parameters = new SqlParameter[2];
+          parameters[0] = new SqlParameter("@Id_Dpto", Id_dpto);
+          parameters[1] = new SqlParameter("@Id_Pregunta", Id_Pregunta);
+          ds = SqlHelper.ExecuteDataset(conn, "ReporteNew", parameters);
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetReporte: {ex.Message}");
+          throw;
+        }
       }
-      catch (ExecutionEngineException ex)
-      {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
-      }
-
-      conn.Close();
       return ds;
-
     }
 
-
-
-    public static DataSet GetAllUsersAdmin(string num_emp)//D2XX
+    public static DataSet GetInfoEncuestas(string Id_dpto, string Id_Mes)
     {
-      //Creacion de instacia de conexion
-      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
-      DataSet ds = null;
-      try
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
+
+      using (SqlConnection conn = new SqlConnection(connectionString))
       {
-
-        //MessageBox.Show(id);
-        SqlParameter[] parameters = new SqlParameter[1];
-        parameters[0] = new SqlParameter("@Num_Emp", num_emp);
-        ds = SqlHelper.ExecuteDataset(conn, "GetAllUsersAdmin", parameters);
-
-
+        try
+        {
+          SqlParameter[] parameters = new SqlParameter[2];
+          parameters[0] = new SqlParameter("@Id_Dpto", Id_dpto);
+          parameters[1] = new SqlParameter("@Fecha_Alta", Id_Mes);
+          ds = SqlHelper.ExecuteDataset(conn, "SP_SelectEncuesta", parameters);
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetInfoEncuestas: {ex.Message}");
+          throw;
+        }
       }
-      catch (ExecutionEngineException ex)
-      {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
-      }
-
-      conn.Close();
       return ds;
-
     }
 
+    public static DataSet GetStatus(string Status)
+    {
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
 
+      using (SqlConnection conn = new SqlConnection(connectionString))
+      {
+        try
+        {
+          SqlParameter[] parameters = new SqlParameter[1];
+          parameters[0] = new SqlParameter("@NumEmplado", Status);
+          ds = SqlHelper.ExecuteDataset(conn, "SP_GetStatus", parameters);
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetStatus: {ex.Message}");
+          throw;
+        }
+      }
+      return ds;
+    }
+
+    public static DataSet GetNombreEncuesta()
+    {
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
+
+      using (SqlConnection conn = new SqlConnection(connectionString))
+      {
+        try
+        {
+          ds = SqlHelper.ExecuteDataset(conn, "GetNombreEncuesta");
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetNombreEncuesta: {ex.Message}");
+          throw;
+        }
+      }
+      return ds;
+    }
+
+    public static DataSet ObtenerPregunta(string id)
+    {
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
+
+      using (SqlConnection conn = new SqlConnection(connectionString))
+      {
+        try
+        {
+          SqlParameter[] parameters = new SqlParameter[1];
+          parameters[0] = new SqlParameter("@Nombre", id);
+          ds = SqlHelper.ExecuteDataset(conn, "GetPreguntaTemp", parameters);
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en ObtenerPregunta: {ex.Message}");
+          throw;
+        }
+      }
+      return ds;
+    }
+
+    public static DataSet GetAllUsersAdmin(string num_emp)
+    {
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
+
+      using (SqlConnection conn = new SqlConnection(connectionString))
+      {
+        try
+        {
+          // Query simplificado - solo verificar existencia
+          string query = "SELECT Num_Emp FROM AdminUsers WHERE Num_Emp = @Num_Emp";
+
+          using (SqlCommand cmd = new SqlCommand(query, conn))
+          {
+            cmd.Parameters.AddWithValue("@Num_Emp", num_emp);
+
+            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+            {
+              da.Fill(ds);
+            }
+          }
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetAllUsersAdmin: {ex.Message}");
+          throw;
+        }
+      }
+      return ds;
+    }
   }
 }
