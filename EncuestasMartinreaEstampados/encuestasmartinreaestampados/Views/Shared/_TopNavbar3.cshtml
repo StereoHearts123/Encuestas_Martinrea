@@ -6,6 +6,33 @@
 @using System.Web.Mvc;
 @using System.Web.Security;
 @using EncuestasMartinreaEstampados.Class;
+
+<style>
+  .dropdown-menu-scrollable {
+    max-height: 300px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+    .dropdown-menu-scrollable::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .dropdown-menu-scrollable::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+
+    .dropdown-menu-scrollable::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 4px;
+    }
+
+      .dropdown-menu-scrollable::-webkit-scrollbar-thumb:hover {
+        background: #555;
+      }
+</style>
+
 <div class="row border-bottom white-bg">
   <nav class="navbar navbar-expand-lg navbar-static-top" role="navigation">
     <a href="#" class="navbar-brand">BIENVENIDO : @Session["NameUser"]</a>
@@ -19,7 +46,7 @@
         </li>
         <li class="dropdown">
           <a aria-expanded="false" role="button" href="#" class="dropdown-toggle" data-toggle="dropdown">Contestar Encuesta</a>
-          <ul role="menu" class="dropdown-menu">
+          <ul role="menu" class="dropdown-menu dropdown-menu-scrollable">
             @{
               try
               {
@@ -38,19 +65,13 @@
                         string id = row["Id_Dpto"].ToString();
                         string dpto = row["Departamento"].ToString();
                         <li><a href='@Url.Action("Getpreguntas", "Encuesta", new { Id_dpto =@id})'>@dpto</a></li>
-                       
-
-
                       }
                     }
                   }
-
                 }
                 else
                 {
-
                   ViewBag.Message = "Recurso No Disponible";
-
                 }
               }
               catch (Exception ex)
@@ -58,12 +79,7 @@
                 //lst_destino.Visible = false;
                 //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "ImprimirEtiquetaM.cmb.NumerosdeParte-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
               }
-
-
-
             }
-
-
           </ul>
         </li>
       </ul>

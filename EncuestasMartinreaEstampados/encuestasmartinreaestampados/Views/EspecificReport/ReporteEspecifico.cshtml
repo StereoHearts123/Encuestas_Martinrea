@@ -25,6 +25,32 @@
   <link rel="stylesheet" href="@Url.Content("~/lib/sweetalert/dist/sweetalert.css")" />
 </environment>
 
+<style>
+  .dropdown-menu-scrollable {
+    max-height: 300px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+    .dropdown-menu-scrollable::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .dropdown-menu-scrollable::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+
+    .dropdown-menu-scrollable::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 4px;
+    }
+
+      .dropdown-menu-scrollable::-webkit-scrollbar-thumb:hover {
+        background: #555;
+      }
+</style>
+
 
 
 
@@ -50,7 +76,7 @@
 
 
                   <button data-toggle="dropdown" class="btn btn-primary dropdown-toggle">SELECCIONAR DEPARTAMENTO </button>
-                  <ul class="dropdown-menu">
+                  <ul class="dropdown-menu dropdown-menu-scrollable">
 
 
 
@@ -193,4 +219,3 @@
   </script>
 
 }
-
