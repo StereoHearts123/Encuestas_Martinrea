@@ -8,7 +8,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login - Encuestas MartinreaEstampados</title>
+  <title>Login - Encuestas Martinrea</title>
   <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
   <style>
     .gray-bg {
@@ -45,7 +45,7 @@
         </div>
       }
 
-      @using (Html.BeginForm("Authentication", "Login", FormMethod.Post))
+      @using (Html.BeginForm("Authentication", "Login", FormMethod.Post, new { id = "loginForm" }))
       {
         @Html.AntiForgeryToken()
 
@@ -54,8 +54,9 @@
                  name="Password"
                  class="form-control"
                  placeholder="Número de Empleado"
-                 onkeypress="return validaNumericos(event)"
-                 required />
+                 onkeypress="return (event.charCode >= 48 && event.charCode <= 57)"
+                 required
+                 id="passwordInput" />
         </div>
         <button type="submit" class="btn btn-primary btn-block">ACEPTAR</button>
       }
@@ -63,10 +64,13 @@
   </div>
 
   <script>
-    function validaNumericos(event) {
-      if (event.charCode >= 48 && event.charCode <= 57) return true;
-      return false;
-    }
+    // Capturar la tecla Enter para enviar el formulario
+    document.getElementById('passwordInput').addEventListener('keypress', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        document.getElementById('loginForm').submit();
+      }
+    });
   </script>
 </body>
 </html>

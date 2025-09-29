@@ -1,8 +1,11 @@
-using System;
-using System.Data;
-using System.Web.Mvc;
 using EncuestasMartinreaEstampados.Class;
 using EncuestasMartinreaEstampados.Models;
+using Microsoft.ApplicationBlocks.Data;
+using System;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
+using System.Web.Mvc;
 
 namespace EncuestasMartinreaEstampados.Controllers
 {
@@ -43,10 +46,25 @@ namespace EncuestasMartinreaEstampados.Controllers
             }
 
             model.Password = row["CB_CODIGO"].ToString();
-            model.Name = row["NOMBRE"].ToString();  // "Empleado" o "Administrador"
+            model.Name = row["NOMBRE"].ToString();
+
+            // Obtener información del departamento desde Log_Status
+            string departamento = "";
+            string idDepartamento = "";
+            string nombreDepartamento = "";
+
+            DataSet GetUserDepto = GetUserDepartmentInfo(model.Password);
+            if (GetUserDepto != null && GetUserDepto.Tables.Count > 0 && GetUserDepto.Tables[0].Rows.Count > 0)
+            {
+              DataRow deptoRow = GetUserDepto.Tables[0].Rows[0];
+              idDepartamento = deptoRow["Id_Dpto"].ToString();
+              nombreDepartamento = deptoRow["Departamento"].ToString();
+            }
 
             Session["NameUser"] = model.Name;
             Session["PswUser"] = model.Password;
+            Session["UserDepartamento"] = nombreDepartamento;
+            Session["UserDepartamentoId"] = idDepartamento;
 
             // Verificar si es admin
             bool esAdmin = false;
@@ -80,6 +98,29 @@ namespace EncuestasMartinreaEstampados.Controllers
       }
 
       return View(model);
+    }
+
+    // Nuevo método para obtener información del departamento del usuario
+    private DataSet GetUserDepartmentInfo(string numeroEmpleado)
+    {
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionUser"].ConnectionString;
+
+      using (SqlConnection conn = new SqlConnection(connectionString))
+      {
+        try
+        {
+          SqlParameter[] parameters = new SqlParameter[1];
+          parameters[0] = new SqlParameter("@NumEmpleado", numeroEmpleado);
+          ds = SqlHelper.ExecuteDataset(conn, "SP_GetUserDepartment", parameters);
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetUserDepartmentInfo: {ex.Message}");
+          throw;
+        }
+      }
+      return ds;
     }
 
     public ActionResult LogOff()

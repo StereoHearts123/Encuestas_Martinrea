@@ -44,44 +44,56 @@
         <li class="active">
           <a aria-expanded="false" role="button" href="@Url.Action("User", "Dashboard")"> Home</a>
         </li>
-        <li class="dropdown">
-          <a aria-expanded="false" role="button" href="#" class="dropdown-toggle" data-toggle="dropdown">Contestar Encuesta</a>
-          <ul role="menu" class="dropdown-menu dropdown-menu-scrollable">
-            @{
-              try
-              {
-                DataSet GetDpto = null;
-                GetDpto = GetInfoEncuesta.GetCargaDpto();
 
-                if (GetDpto != null)
+        <!-- Mostrar solo el departamento del usuario si no es admin y tiene departamento asignado -->
+        @if (Session["UserDepartamentoId"] != null && !string.IsNullOrEmpty(Session["UserDepartamentoId"].ToString()))
+        {
+          <li>
+            <a href='@Url.Action("Getpreguntas", "Encuesta", new { Id_dpto = Session["UserDepartamentoId"] })'>
+              Contestar Encuesta - @Session["UserDepartamento"]
+            </a>
+          </li>
+        }
+        else
+        {
+          <!-- Si es admin o no tiene departamento asignado, mostrar todos los departamentos -->
+          <li class="dropdown">
+            <a aria-expanded="false" role="button" href="#" class="dropdown-toggle" data-toggle="dropdown">Contestar Encuesta</a>
+            <ul role="menu" class="dropdown-menu dropdown-menu-scrollable">
+              @{
+                try
                 {
-                  if (GetDpto.Tables.Count > 0)
-                  {
-                    if (GetDpto.Tables[0].Rows.Count > 0)
-                    {
+                  DataSet GetDpto = null;
+                  GetDpto = GetInfoEncuesta.GetCargaDpto();
 
-                      foreach (DataRow row in GetDpto.Tables[0].Rows)
+                  if (GetDpto != null)
+                  {
+                    if (GetDpto.Tables.Count > 0)
+                    {
+                      if (GetDpto.Tables[0].Rows.Count > 0)
                       {
-                        string id = row["Id_Dpto"].ToString();
-                        string dpto = row["Departamento"].ToString();
-                        <li><a href='@Url.Action("Getpreguntas", "Encuesta", new { Id_dpto =@id})'>@dpto</a></li>
+                        foreach (DataRow row in GetDpto.Tables[0].Rows)
+                        {
+                          string id = row["Id_Dpto"].ToString();
+                          string dpto = row["Departamento"].ToString();
+                          <li><a href='@Url.Action("Getpreguntas", "Encuesta", new { Id_dpto =@id})'>@dpto</a></li>
+                        }
                       }
                     }
                   }
+                  else
+                  {
+                    ViewBag.Message = "Recurso No Disponible";
+                  }
                 }
-                else
+                catch (Exception ex)
                 {
-                  ViewBag.Message = "Recurso No Disponible";
+                  // Manejar error
                 }
               }
-              catch (Exception ex)
-              {
-                //lst_destino.Visible = false;
-                //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "ImprimirEtiquetaM.cmb.NumerosdeParte-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
-              }
-            }
-          </ul>
-        </li>
+            </ul>
+          </li>
+        }
       </ul>
 
       <ul class="nav navbar-top-links navbar-right">
