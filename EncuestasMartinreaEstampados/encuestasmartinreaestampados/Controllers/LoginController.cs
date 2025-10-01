@@ -46,12 +46,12 @@ namespace EncuestasMartinreaEstampados.Controllers
             }
 
             model.Password = row["CB_CODIGO"].ToString();
-            model.Name = row["NOMBRE"].ToString();
 
-            // Obtener información del departamento desde Log_Status
+            // Obtener información del departamento y nombre desde Log_Status
             string departamento = "";
             string idDepartamento = "";
             string nombreDepartamento = "";
+            string nombreEmpleado = "";
 
             DataSet GetUserDepto = GetUserDepartmentInfo(model.Password);
             if (GetUserDepto != null && GetUserDepto.Tables.Count > 0 && GetUserDepto.Tables[0].Rows.Count > 0)
@@ -59,9 +59,26 @@ namespace EncuestasMartinreaEstampados.Controllers
               DataRow deptoRow = GetUserDepto.Tables[0].Rows[0];
               idDepartamento = deptoRow["Id_Dpto"].ToString();
               nombreDepartamento = deptoRow["Departamento"].ToString();
+
+              // OBTENER EL NOMBRE DESDE LOG_STATUS
+              if (deptoRow["NombreEmpleado"] != DBNull.Value)
+              {
+                nombreEmpleado = deptoRow["NombreEmpleado"].ToString();
+              }
+              else
+              {
+                // Si no hay nombre en Log_Status, usar el de la tabla de usuarios
+                nombreEmpleado = row["NOMBRE"].ToString();
+              }
+            }
+            else
+            {
+              // Si no encuentra en Log_Status, usar el nombre de la tabla de usuarios
+              nombreEmpleado = row["NOMBRE"].ToString();
             }
 
-            Session["NameUser"] = model.Name;
+            // Guardar en sesión - USAR EL NOMBRE DE LOG_STATUS
+            Session["NameUser"] = nombreEmpleado;  // Este es el nombre completo
             Session["PswUser"] = model.Password;
             Session["UserDepartamento"] = nombreDepartamento;
             Session["UserDepartamentoId"] = idDepartamento;

@@ -48,8 +48,6 @@ namespace EncuestasMartinreaEstampados.Class
 
     }
 
-
-
     public static String InsertDatas(String NombreEncuesta, String Pregunta, String Fecha)//D2XX
     {
       //Creacion de instacia de conexion
@@ -231,135 +229,235 @@ namespace EncuestasMartinreaEstampados.Class
       return ds;
     }
     ////////////////////////////////////////////
-    public static String InsertQuestions(String Nombre, /*String Pregunta*/ String Fecha, /*int ciclo*/ String IT, String Ingenieria, String HR, String MttoPrensas, String Cadena, String Proyectos, String Calidad, String ToolRoom, String Finanzas, String Gerencia, String IngenieriaHS, String NuevosNegocios, String Ensamble1, String Ensamble2, String Ensamble3, String PrensasChicas, String PrensasGrandes, String HotStamping, String MttoHS, String MttoEnsamble, String General, string IngenieriaPrensas, string Planta2)
+    public static String InsertQuestions(
+    String NombreEncuesta,
+    String Fecha,
+    String Sistemas,
+    String Ingenieria,
+    String RecursosHumanos,
+    String Mantenimiento,
+    String Produccion,
+    String Proyectos,
+    String Calidad,
+    String ToolRoom,
+    String Finanzas,
+    String Gerencia,
+    String IngenieriaHS,
+    String NuevosNegocios,
+    String LaserPlaca,
+    String Pintura,
+    String ProduccionModulos,
+    String SCO,
+    String MejoraContinua,
+    String LaboratorioMedicion,
+    String MttoHS,
+    String MttoEnsamble,
+    String GerenciaGeneral,
+    string IngenieriaPrensas,
+    string Planta2)
     {
-
-      String resultado = "";
-      //Creacion de instacia de conexion
+      List<string> resultados = new List<string>();
 
       try
       {
-      
-
-        //Parametros para Store Procedure
-
-        if (IT.Equals("1"))
+        // MAPEO ACTUALIZADO CON NOMBRES CLAROS
+        if (Sistemas.Equals("1")) // SISTEMAS - ID 9
         {
-          
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, IT);
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "9"));
         }
 
-        
-        if (Ingenieria.Equals("2"))
+        if (Ingenieria.Equals("1")) // INGENIERIA - ID 5
         {
-        
-           resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, Ingenieria);
-        }
-        if (Ensamble1.Equals("3"))
-        {
-          
-            resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, Ensamble1);
-        }
-        
-         if (HR.Equals("4"))
-        {
-         
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, HR);
-        }
-          if (MttoPrensas.Equals("5"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, MttoPrensas);
-        }
-         if (Cadena.Equals("22"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, Cadena);
-        }
-         if (Proyectos.Equals("7"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, Proyectos);
-        }
-        if (Calidad.Equals("9"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, Calidad);
-        } 
-         if (ToolRoom.Equals("10"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, ToolRoom);
-        }
-        if (Finanzas.Equals("11"))
-        { 
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, Finanzas);
-        }
-         if (Gerencia.Equals("12"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, Gerencia);
-        }
-         if (IngenieriaHS.Equals("13"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, IngenieriaHS);
-        }
-        if (NuevosNegocios.Equals("14"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, NuevosNegocios);
-        }
-         if (Ensamble2.Equals("15"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, Ensamble2);
-        }
-         if (Ensamble3.Equals("16"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, Ensamble3);
-        }
-         if (PrensasChicas.Equals("17"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, PrensasChicas);
-        }
-         if (PrensasGrandes.Equals("18"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, PrensasGrandes);
-        }
-         if (HotStamping.Equals("19"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, HotStamping);
-        }
-         if (MttoHS.Equals("20"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, MttoHS);
-        }
-         if (MttoEnsamble.Equals("21"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, MttoEnsamble);
-        }
-         if (General.Equals("23"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, General);
-        }
-        if (IngenieriaPrensas.Equals("24"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, IngenieriaPrensas);
-        }
-        if (Planta2.Equals("25"))
-        {
-          resultado = MetodoAutoRegistroPreguntas(Nombre, Fecha, Planta2);
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "5"));
         }
 
+        if (RecursosHumanos.Equals("1")) // RECURSOS HUMANOS - ID 18
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "18"));
+        }
+
+        if (Mantenimiento.Equals("1")) // MANTENIMIENTO - ID 1
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "1"));
+        }
+
+        if (Produccion.Equals("1")) // PRODUCCION - ID 4
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "4"));
+        }
+
+        if (Proyectos.Equals("1")) // PROYECTOS - ID 17
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "17"));
+        }
+
+        if (Calidad.Equals("1")) // CALIDAD - ID 7
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "7"));
+        }
+
+        if (ToolRoom.Equals("1")) // TOOL ROOM - ID 2
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "2"));
+        }
+
+        if (Finanzas.Equals("1")) // FINANZAS - ID 11
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "11"));
+        }
+
+        if (Gerencia.Equals("1")) // GERENCIA - ID 12
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "12"));
+        }
+
+        if (NuevosNegocios.Equals("1")) // NUEVOS NEGOCIOS - ID 8
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "8"));
+        }
+
+        if (GerenciaGeneral.Equals("1")) // GERENCIA GENERAL - ID 3
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "3"));
+        }
+
+        if (LaserPlaca.Equals("1")) // LASER PLACA - ID 6
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "6"));
+        }
+
+        if (Pintura.Equals("1")) // PINTURA - ID 10
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "10"));
+        }
+
+        if (ProduccionModulos.Equals("1")) // PRODUCCION MODULOS - ID 13
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "13"));
+        }
+
+        if (SCO.Equals("1")) // SCO - ID 14
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "14"));
+        }
+
+        if (MejoraContinua.Equals("1")) // MEJORA CONTINUA - ID 15
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "15"));
+        }
+
+        if (LaboratorioMedicion.Equals("1")) // LABORATORIO DE MEDICION - ID 16
+        {
+          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "16"));
+        }
+
+        // Verificar si al menos una operación fue exitosa
+        if (resultados.Any(r => r == "1"))
+        {
+          return "1";
+        }
+        else
+        {
+          return "0";
+        }
       }
-      
-
-        //Peticion de datos a Store procedure
-     
       catch (Exception ex)
       {
-       
+        System.Diagnostics.Debug.WriteLine($"Error en InsertQuestions: {ex.Message}");
+        return "0";
       }
+    }
+    
 
-      return resultado;
+    // MÉTODO NUEVO - Específico para asignar departamentos usando Id_Opto
+    public static string AsignarEncuestaADepartamentos(string nombreEncuesta, string mes, string[] idOptosSeleccionados)
+    {
+      try
+      {
+        // 1. Obtener el ID de la encuesta
+        int idEncuesta = ObtenerIdEncuestaPorNombreYMes(nombreEncuesta, mes);
+
+        if (idEncuesta == 0)
+        {
+          return "Error: No se encontró la encuesta";
+        }
+
+        // 2. Asignar cada departamento seleccionado
+        int asignacionesExitosas = 0;
+        foreach (string idOptoStr in idOptosSeleccionados)
+        {
+          int idOpto = int.Parse(idOptoStr);
+
+          // Verificar si ya existe la asignación
+          if (!ExisteAsignacion(idEncuesta, idOpto))
+          {
+            // Insertar nueva asignación
+            if (InsertarAsignacion(idEncuesta, idOpto, mes))
+            {
+              asignacionesExitosas++;
+            }
+          }
+        }
+
+        return asignacionesExitosas > 0 ? "OK" : "Error: No se pudieron realizar las asignaciones";
+      }
+      catch (Exception ex)
+      {
+        return $"Error: {ex.Message}";
+      }
+    }
+
+    private static int ObtenerIdEncuestaPorNombreYMes(string nombre, string mes)
+    {
+      using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString))
+      {
+        conn.Open();
+        string query = "SELECT Id_Encuesta FROM Encuestas WHERE Nombre = @Nombre AND Fecha_Alta = @Mes";
+        using (SqlCommand cmd = new SqlCommand(query, conn))
+        {
+          cmd.Parameters.AddWithValue("@Nombre", nombre);
+          cmd.Parameters.AddWithValue("@Mes", mes);
+          object result = cmd.ExecuteScalar();
+          return result != null ? Convert.ToInt32(result) : 0;
+        }
+      }
+    }
+
+    private static bool ExisteAsignacion(int idEncuesta, int idOpto)
+    {
+      using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString))
+      {
+        conn.Open();
+        string query = "SELECT COUNT(1) FROM EncuestaDepartamentos WHERE Id_Encuesta = @IdEncuesta AND Id_Opto = @IdOpto";
+        using (SqlCommand cmd = new SqlCommand(query, conn))
+        {
+          cmd.Parameters.AddWithValue("@IdEncuesta", idEncuesta);
+          cmd.Parameters.AddWithValue("@IdOpto", idOpto);
+          return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
+        }
+      }
+    }
+
+    private static bool InsertarAsignacion(int idEncuesta, int idOpto, string mes)
+    {
+      using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString))
+      {
+        conn.Open();
+        string query = @"INSERT INTO EncuestaDepartamentos 
+                       (Id_Encuesta, Id_Opto, Mes, FechaAsignacion) 
+                       VALUES (@IdEncuesta, @IdOpto, @Mes, GETDATE())";
+        using (SqlCommand cmd = new SqlCommand(query, conn))
+        {
+          cmd.Parameters.AddWithValue("@IdEncuesta", idEncuesta);
+          cmd.Parameters.AddWithValue("@IdOpto", idOpto);
+          cmd.Parameters.AddWithValue("@Mes", mes);
+          return cmd.ExecuteNonQuery() > 0;
+        }
+      }
     }
 
 
 
-
-    
 
 
 

@@ -1,11 +1,12 @@
+using EncuestasMartinreaEstampados.Class;
+using EncuestasMartinreaEstampados.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using System.Web.Mvc;
 using System.Web.WebPages;
 using System.Xml.Linq;
-using EncuestasMartinreaEstampados.Class;
-using EncuestasMartinreaEstampados.Models;
 
 
 namespace EncuestasMartinreaEstampados.Controllers
@@ -52,7 +53,6 @@ namespace EncuestasMartinreaEstampados.Controllers
 
     }
 
-    
     [HttpPost]
     public ActionResult SelectData(FormCollection formCollection)
     {
@@ -127,7 +127,6 @@ namespace EncuestasMartinreaEstampados.Controllers
       return RedirectToAction("Crud", "Dashboard");
     }
 
-
     public ActionResult Eliminar(string id)
     {
 
@@ -159,8 +158,6 @@ namespace EncuestasMartinreaEstampados.Controllers
       return RedirectToAction("Crud", "Dashboard");
 
     }
-
-
 
     public ActionResult Editar(string id )
     {
@@ -203,67 +200,161 @@ namespace EncuestasMartinreaEstampados.Controllers
       return RedirectToAction("Crud", "Dashboard");
 
     }
+
+  
     [HttpPost]
     public ActionResult SetEncuesta(FormCollection formCollection)
     {
-
-      string NombreEncuesta = formCollection["NombreEn"];
-      string Mes = formCollection["Mes"];
-
-      string It = formCollection["IT"];
-      string Ingenieria = formCollection["Ingenieria"];
-      string Ensamble1 = formCollection["Ensamble1"];
-      string Hr = formCollection["HR"];
-      string MttoPrensas = formCollection["MttoPrensas"];
-      string Cadena = formCollection["CadenaDeSuministros"];
-      string Proyectos = formCollection["Proyectos"];
-      string Calidad = formCollection["Calidad"];
-      string Toolroom = formCollection["ToolRoom"];
-      string Finanzas = formCollection["Finanzas"];
-      string Gerencia = formCollection["Gerencia"];
-      string IngenieriaHS = formCollection["IngenieriaHS"];
-      string NuevosNegocios = formCollection["NuevosNegocios"];
-      string Ensamble2 = formCollection["Ensamble2"];
-      string Ensamble3 = formCollection["Ensamble3"];
-      string PrensasChicas = formCollection["PrensasChicas1-7"];
-      string PrensasGrandes = formCollection["PrensasGrandes8-11"];
-      string HS = formCollection["HotStamping"];
-      string MttoHS = formCollection["MttoHS"];
-      string MttoEns = formCollection["MttoEnsamble"];
-      string General = formCollection["General"];
-      string IngenieriaPrensas = formCollection["IngenieriaPrensas"];
-      string Planta2 = formCollection["Planta2"];
-
-
-      if (It.IsEmpty()){It = "0";} if(Ingenieria.IsEmpty()){Ingenieria = "0";} if(Hr.IsEmpty()){Hr = "0";} if(MttoPrensas.IsEmpty()){MttoPrensas = "0";}
-      if(Cadena.IsEmpty()){Cadena = "0";} if(Proyectos.IsEmpty()){Proyectos = "0";} if(Calidad.IsEmpty()){Calidad = "0";} if(Toolroom.IsEmpty()){Toolroom = "0";}
-      if (Finanzas.IsEmpty()) { Finanzas = "0";}  if(Gerencia.IsEmpty()){Gerencia = "0";} if(IngenieriaHS.IsEmpty()){IngenieriaHS = "0";}
-      if (NuevosNegocios.IsEmpty()) { NuevosNegocios = "0"; } if(Ensamble1.IsEmpty()){Ensamble1 = "0";} if(Ensamble2.IsEmpty()){Ensamble2 = "0";}
-      if (Ensamble3.IsEmpty()) { Ensamble3 = "0"; } if(PrensasChicas.IsEmpty()){PrensasChicas = "0";} if(PrensasGrandes.IsEmpty()){PrensasGrandes = "0"; }
-      if (HS.IsEmpty()) { HS = "0"; } if(MttoHS.IsEmpty()){MttoHS = "0";} if(MttoEns.IsEmpty()){MttoEns = "0";} if(General.IsEmpty()){General = "0";}
-      if (IngenieriaPrensas.IsEmpty()) { IngenieriaPrensas = "0"; } if (Planta2.IsEmpty()) {Planta2 = "0"; }
-
-      String SetDatos = WriteDatas.InsertQuestions(NombreEncuesta,Mes,It,Ingenieria,Hr,MttoPrensas,Cadena,Proyectos,Calidad,Toolroom,Finanzas,Gerencia,IngenieriaHS,NuevosNegocios,Ensamble1
-        ,Ensamble2,Ensamble3,PrensasChicas,PrensasGrandes,HS,MttoHS,MttoEns,General,IngenieriaPrensas,Planta2);
-      
-
-      if (SetDatos != null)
+      try
       {
-        TempData["Success"] = "Registro Exitoso";
+        // DEBUG: Mostrar todas las claves del formCollection
+        System.Diagnostics.Debug.WriteLine("=== INICIO DEBUG SETENCUESTA ===");
+        foreach (string key in formCollection.AllKeys)
+        {
+          System.Diagnostics.Debug.WriteLine($"Key: {key}, Value: {formCollection[key]}");
+        }
 
+        string NombreEncuesta = formCollection["NombreEn"];
+        string Mes = formCollection["Mes"];
 
+        if (string.IsNullOrEmpty(NombreEncuesta) || string.IsNullOrEmpty(Mes))
+        {
+          TempData["Error"] = "Falta información de la encuesta";
+          return RedirectToAction("Asignar", "AsignarDepartamento");
+        }
+
+        var departamentosSeleccionados = formCollection.GetValues("DepartamentosSeleccionados");
+
+        if (departamentosSeleccionados == null || !departamentosSeleccionados.Any())
+        {
+          TempData["Error"] = "Debe seleccionar al menos un departamento";
+          return RedirectToAction("Asignar", "AsignarDepartamento");
+        }
+
+        System.Diagnostics.Debug.WriteLine($"Encuesta: {NombreEncuesta}, Mes: {Mes}");
+        System.Diagnostics.Debug.WriteLine($"Departamentos seleccionados: {string.Join(", ", departamentosSeleccionados)}");
+
+        // ========== NUEVO MAPEO CON NOMBRES ACTUALIZADOS ==========
+
+        // Inicializar todos los departamentos en "0"
+        var parametros = new Dictionary<string, string>
+        {
+            // NUEVOS NOMBRES - más descriptivos
+            { "Sistemas", "0" },                 // ID 9
+            { "Ingenieria", "0" },               // ID 5  
+            { "RecursosHumanos", "0" },          // ID 18
+            { "Mantenimiento", "0" },            // ID 1
+            { "Produccion", "0" },               // ID 4
+            { "Proyectos", "0" },                // ID 17
+            { "Calidad", "0" },                  // ID 7
+            { "ToolRoom", "0" },                 // ID 2
+            { "Finanzas", "0" },                 // ID 11
+            { "Gerencia", "0" },                 // ID 12
+            { "NuevosNegocios", "0" },           // ID 8
+            { "GerenciaGeneral", "0" },          // ID 3
+            { "LaserPlaca", "0" },               // ID 6
+            { "Pintura", "0" },                  // ID 10
+            { "ProduccionModulos", "0" },        // ID 13
+            { "SCO", "0" },                      // ID 14
+            { "MejoraContinua", "0" },           // ID 15
+            { "LaboratorioMedicion", "0" }       // ID 16
+        };
+
+        // Mapeo de ID Departamento -> Nuevo Nombre del Parámetro
+        var mapeoDepartamentos = new Dictionary<string, string>
+        {
+            { "1", "Mantenimiento" },
+            { "2", "ToolRoom" },
+            { "3", "GerenciaGeneral" },
+            { "4", "Produccion" },
+            { "5", "Ingenieria" },
+            { "6", "LaserPlaca" },
+            { "7", "Calidad" },
+            { "8", "NuevosNegocios" },
+            { "9", "Sistemas" },
+            { "10", "Pintura" },
+            { "11", "Finanzas" },
+            { "12", "Gerencia" },
+            { "13", "ProduccionModulos" },
+            { "14", "SCO" },
+            { "15", "MejoraContinua" },
+            { "16", "LaboratorioMedicion" },
+            { "17", "Proyectos" },
+            { "18", "RecursosHumanos" }
+        };
+
+        // Aplicar selecciones
+        foreach (string deptoId in departamentosSeleccionados)
+        {
+          if (mapeoDepartamentos.ContainsKey(deptoId))
+          {
+            string nombreParametro = mapeoDepartamentos[deptoId];
+            parametros[nombreParametro] = "1";
+            System.Diagnostics.Debug.WriteLine($"Departamento {deptoId} -> {nombreParametro} = 1");
+          }
+        }
+
+        // DEBUG: Ver valores finales
+        System.Diagnostics.Debug.WriteLine("Valores mapeados:");
+        foreach (var param in parametros)
+        {
+          System.Diagnostics.Debug.WriteLine($"{param.Key}: {param.Value}");
+        }
+
+        System.Diagnostics.Debug.WriteLine("Llamando a InsertQuestions...");
+        String SetDatos = WriteDatas.InsertQuestions(
+            NombreEncuesta,                     // 1. Nombre
+            Mes,                                // 2. Fecha
+            parametros["Sistemas"],             // 3. IT -> Sistemas
+            parametros["Ingenieria"],           // 4. Ingenieria
+            parametros["RecursosHumanos"],      // 5. HR -> RecursosHumanos
+            parametros["Mantenimiento"],        // 6. MttoPrensas -> Mantenimiento
+            parametros["Produccion"],           // 7. Cadena -> Produccion
+            parametros["Proyectos"],            // 8. Proyectos
+            parametros["Calidad"],              // 9. Calidad
+            parametros["ToolRoom"],             // 10. ToolRoom
+            parametros["Finanzas"],             // 11. Finanzas
+            parametros["Gerencia"],             // 12. Gerencia
+            "0",                                // 13. IngenieriaHS (NO EXISTE)
+            parametros["NuevosNegocios"],       // 14. NuevosNegocios
+            parametros["LaserPlaca"],           // 15. Ensamble1 -> LaserPlaca
+            parametros["Pintura"],              // 16. Ensamble2 -> Pintura
+            parametros["ProduccionModulos"],    // 17. Ensamble3 -> ProduccionModulos
+            parametros["SCO"],                  // 18. PrensasChicas -> SCO
+            parametros["MejoraContinua"],       // 19. PrensasGrandes -> MejoraContinua
+            parametros["LaboratorioMedicion"],  // 20. HotStamping -> LaboratorioMedicion
+            "0",                                // 21. MttoHS (NO EXISTE)
+            "0",                                // 22. MttoEnsamble (NO EXISTE)
+            parametros["GerenciaGeneral"],      // 23. General -> GerenciaGeneral
+            "0",                                // 24. IngenieriaPrensas (NO EXISTE)
+            "0"                                 // 25. Planta2 (NO EXISTE)
+        );
+
+        System.Diagnostics.Debug.WriteLine($"Resultado de InsertQuestions: {SetDatos}");
+
+        if (SetDatos != null && SetDatos == "1")
+        {
+          TempData["Success"] = $"Encuesta asignada exitosamente a {departamentosSeleccionados.Length} departamento(s)";
+          System.Diagnostics.Debug.WriteLine("ASIGNACIÓN EXITOSA");
+        }
+        else
+        {
+          TempData["Error"] = "Error al guardar las asignaciones en la base de datos. Resultado: " + SetDatos;
+          System.Diagnostics.Debug.WriteLine("ERROR EN ASIGNACIÓN");
+        }
+
+        System.Diagnostics.Debug.WriteLine("=== FIN DEBUG SETENCUESTA ===");
+        return RedirectToAction("Asignar", "AsignarDepartamento");
       }
-      else
+      catch (Exception ex)
       {
-
-        ViewBag.Error = "Recurso No Disponible";
-
+        System.Diagnostics.Debug.WriteLine($"ERROR EXCEPCIÓN: {ex.ToString()}");
+        TempData["Error"] = "Error al asignar encuestas: " + ex.Message;
+        return RedirectToAction("Asignar", "AsignarDepartamento");
       }
-
-      return RedirectToAction("Asignar", "AsignarDepartamento");
     }
-
+  }
   }
 
 
-}
+

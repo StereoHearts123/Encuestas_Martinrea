@@ -2,10 +2,7 @@
 
 @{
   ViewBag.Title = "Index";
-
-
 }
-
 
 <style>
   .titulos {
@@ -144,139 +141,108 @@
 </style>
 
 <div class="wrapper wrapper-content animated fadeInRight" id="todo">
-
-
   <div class="ibox-title" id="todo2">
     <h5>Asignación De Departamento</h5>
-    <div class="ibox-tools">
-    </div>
+    <div class="ibox-tools"></div>
   </div>
 
   <div class="ibox-content m-b-sm border-bottom">
-
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
     <div class="container">
       <div class="row">
         <div class="col-sm-6 col-md-12">
           <div class="table-responsive">
-
-
-
             <table id="tableC" class="table">
               <thead>
                 <tr class="titulos">
-
-
                   <td>Pregunta</td>
                   <td>Mes</td>
-
-
                 </tr>
-
               </thead>
-
               <tbody>
                 @foreach (var encuesta in Model)
                 {
-
                   <tr>
-
                     <td>@encuesta.Pregunta</td>
                     <td>@encuesta.Mes</td>
-
-
                   </tr>
                 }
-
               </tbody>
-
-
-
             </table>
-
             <br />
 
-
-
-
-            @using (Html.BeginForm("SetEncuesta", "DatasInsert", FormMethod.Post, new { @class = "form-horizontal", role = "form" }))
+            @using (Html.BeginForm("SetEncuesta", "DatasInsert", FormMethod.Post, new { @class = "form-horizontal", role = "form", id = "asignacionForm" }))
             {
+              @Html.AntiForgeryToken()
+
               string encuesta = "";
               string mes = "";
               foreach (var item in Model)
               {
-
                 encuesta = item.Id;
                 mes = item.Mes;
-
               }
-              <input type="text" value="@encuesta" name="NombreEn" hidden />
-              <input type="text" value="@mes" name="Mes" hidden />
+
+              <!-- Campos ocultos CORREGIDOS -->
+              <input type="hidden" name="NombreEn" value="@encuesta" />
+              <input type="hidden" name="Mes" value="@mes" />
+
               <div class="divchecks">
                 <div class="divchecks">
                   <table class="TableChecks">
                     <tr>
-                      <td><label><input type="checkbox" name="SISTEMAS" value="1065" />Sistemas</label></td>
-                      <td><label><input type="checkbox" name="INGENIERIA" value="1061" />Ingenieria</label></td>
-                      <td><label><input type="checkbox" name="PRODUCCION" value="1060" />PRODUCCION</label></td>
-                      <td><label><input type="checkbox" name="RECURSOS_HUMANOS" value="1074" />RECURSOS HUMANOS</label></td>
-                      <td><label><input type="checkbox" name="PROYECTOS" value="1073" />PROYECTOS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="9" />SISTEMAS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="5" />INGENIERIA</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="4" />PRODUCCION</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="18" />RECURSOS HUMANOS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="17" />PROYECTOS</label></td>
                     </tr>
-
                     <tr>
-                      <td><label><input type="checkbox" name="CALIDAD" value="1063" />CALIDAD</label></td>
-                      <td><label><input type="checkbox" name="TOOL_ROOM" value="1058" />TOOL ROOM</label></td>
-                      <td><label><input type="checkbox" name="FINANZAS" value="1067" />FINANZAS</label></td>
-                      <td><label><input type="checkbox" name="GERENCIA_GENERAL" value="1059" />GERENCIA GENERAL</label></td>
-                      <td><label><input type="checkbox" name="NUEVOS_NEGOCIOS" value="1064" />NUEVOS NEGOCIOS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="7" />CALIDAD</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="2" />TOOL ROOM</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="11" />FINANZAS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="3" />GERENCIA GENERAL</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="8" />NUEVOS NEGOCIOS</label></td>
                     </tr>
-
                     <tr>
-                      <td><label><input type="checkbox" name="PRODUCCION_MODULOS" value="1069" />PRODUCCION MODULOS</label></td>
-                      <td><label><input type="checkbox" name="LASER_PLACA" value="1062" />LASER PLACA</label></td>
-                      <td><label><input type="checkbox" name="PINTURA" value="1066" />PINTURA</label></td>
-                      <td><label><input type="checkbox" name="SCO" value="1070" />SCO</label></td>
-                      <td><label><input type="checkbox" name="MEJORA_CONTINUA" value="1071" />MEJORA CONTINUA</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="13" />PRODUCCION MODULOS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="6" />LASER PLACA</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="10" />PINTURA</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="14" />SCO</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="15" />MEJORA CONTINUA</label></td>
                     </tr>
-
                     <tr>
-                      <td><label><input type="checkbox" name="LABORATORIO_MEDICION" value="1072" />LABORATORIO MEDICION</label></td>
-                      <td><label><input type="checkbox" name="GERENCIA" value="1068" />GERENCIA</label></td>
-                      <td><label><input type="checkbox" name="MANTENIMIENTO" value="1057" />MANTENIMIENTO</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="16" />LABORATORIO MEDICION</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="12" />GERENCIA</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="1" />MANTENIMIENTO</label></td>
                     </tr>
                   </table>
                 </div>
 
-                <button class="btn btn-primary btn-sm" typeof="reset" id="botonchecks">Asignar</button>
+                <button class="btn btn-primary btn-sm" type="submit" id="botonchecks">Asignar</button>
               </div>
             }
-
           </div>
         </div>
-
       </div>
-
     </div>
+  </div>
+</div>
 
+@section Scripts {
+  <script>
+    $(document).ready(function () {
+      $('#asignacionForm').on('submit', function (e) {
+        // Validar que se seleccione al menos un departamento
+        var departamentosSeleccionados = $('input[name="DepartamentosSeleccionados"]:checked').length;
 
+        if (departamentosSeleccionados === 0) {
+          e.preventDefault();
+          alert('Por favor seleccione al menos un departamento');
+          return false;
+        }
 
-
-    <!-- Script para Generar Promedios por Columnas -->
-
-
-
-    <environment names="Development">
-      <script src="@Url.Content("~/lib/jquery/dist/jquery.js")"></script>
-      <script src="@Url.Content("~/lib/Popper/popper.min.js")"></script>
-      <script src="@Url.Content("~/lib/bootstrap/dist/js/bootstrap.js")"></script>
-      <script src="@Url.Content("~/lib/metisMenu/dist/jquery.metisMenu.js")"></script>
-      <script src="@Url.Content("~/lib/slimScroll/jquery.slimscroll.js")"></script>
-      <script src="@Url.Content("~/lib/pace/pace.js")"></script>
-      <script src="@Url.Content("~/js/script.js")" (asp-append-version="true" )"></script>
-
-      <!-- Only for demo purpose -->
-      <script src="@Url.Content("~/js/skin.config.js")"></script>
-    </environment>
-
+        return true;
+      });
+    });
+  </script>
+}

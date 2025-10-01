@@ -3938,6 +3938,7 @@
   <ItemGroup>
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Class\GetInfoEncuesta.cs" />
+    <Compile Include="Class\GetInfoEncuestaHelpers.cs" />
     <Compile Include="Class\GetInfoPassword.cs" />
     <Compile Include="Class\WriteDatas.cs" />
     <Compile Include="Controllers\AsignarDepartamentoController.cs" />

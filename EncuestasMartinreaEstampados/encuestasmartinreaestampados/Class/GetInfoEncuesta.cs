@@ -254,5 +254,63 @@ namespace EncuestasMartinreaEstampados.Class
       }
       return ds;
     }
+
+    public static DataSet GetEncuestasTempPendientes(string nombreEncuesta, string mes)
+    {
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
+
+      using (SqlConnection conn = new SqlConnection(connectionString))
+      {
+        try
+        {
+          string query = @"SELECT DISTINCT NombreEncuesta, Fecha_Alta 
+                           FROM Encuesta_Temp 
+                           WHERE Estatus = 'Not Assigned' 
+                           ORDER BY Fecha_Alta DESC, NombreEncuesta";
+
+          ds = SqlHelper.ExecuteDataset(conn, CommandType.Text, query);
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetEncuestasTempPendientes: {ex.Message}");
+          throw;
+        }
+      }
+      return ds;
+    }
+
+    public static DataSet GetPreguntasDeEncuestaTemp(string nombreEncuesta, string mes)
+    {
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
+
+      using (SqlConnection conn = new SqlConnection(connectionString))
+      {
+        try
+        {
+          string query = @"SELECT Pregunta, NombreEncuesta, Fecha_Alta 
+                           FROM Encuesta_Temp 
+                           WHERE NombreEncuesta = @NombreEncuesta 
+                           AND Fecha_Alta = @Mes
+                           AND Estatus = 'Not Assigned'";
+
+          SqlParameter[] parameters = new SqlParameter[2];
+          parameters[0] = new SqlParameter("@NombreEncuesta", nombreEncuesta);
+          parameters[1] = new SqlParameter("@Mes", mes);
+
+          ds = SqlHelper.ExecuteDataset(conn, CommandType.Text, query, parameters);
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetPreguntasDeEncuestaTemp: {ex.Message}");
+          throw;
+        }
+      }
+      return ds;
+    }
+
   }
-}
+
+  }
+
