@@ -8,18 +8,17 @@
 @using System.Web.Security;
 @using EncuestasMartinreaEstampados.Class;
 
-
 <environment names="Development">
-  <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.css" )" />
-  <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.css" )" />
-  <link rel="stylesheet" href="@Url.Content("~/css/animate.css" )" />
+  <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/css/animate.css")" />
   <link rel="stylesheet" href="@Url.Content("~/css/style.css")" />
 </environment>
 <environment names="Staging,Production">
   <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.min.css")" />
   <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.min.css")" />
-  <link rel="stylesheet" href="@Url.Content("~/css/animate.css" )" />
-  <link rel="stylesheet" href="@Url.Content("~/css/style.css" )" (asp-append-version="true" )" />
+  <link rel="stylesheet" href="@Url.Content("~/css/animate.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/css/style.css")" asp-append-version="true" />
 </environment>
 <environment names="Development,Staging,Productio">
   <link rel="stylesheet" href="@Url.Content("~/lib/sweetalert/dist/sweetalert.css")" />
@@ -51,15 +50,9 @@
       }
 </style>
 
-
-
-
 <div class="ibox float-e-margins">
   <div class="ibox-content">
-
     <div class="col-sm-12">
-
-
       <div class="btn-group">
         @{
           try
@@ -73,33 +66,21 @@
               {
                 if (GetDpto.Tables[0].Rows.Count > 0)
                 {
-
-
                   <button data-toggle="dropdown" class="btn btn-primary dropdown-toggle">SELECCIONAR DEPARTAMENTO </button>
                   <ul class="dropdown-menu dropdown-menu-scrollable">
-
-
-
                     @foreach (DataRow row in GetDpto.Tables[0].Rows)
                     {
                       string id = row["Id_Dpto"].ToString();
                       string dpto = row["Departamento"].ToString();
-
-
                       <li><a class="dropdown-item" href='@Url.Action("Tabla", "EspecificReport", new { IdDpto =id })'>@dpto</a></li>
-
                     }
                   </ul>
-
                 }
               }
-
             }
             else
             {
-
               ViewBag.Message = "Recurso No Disponible";
-
             }
           }
           catch (Exception ex)
@@ -109,15 +90,9 @@
           }
         }
       </div>
-
-
-
     </div>
   </div>
-
 </div>
-
-
 
 <environment names="Development">
   <script src="~/lib/jquery/dist/jquery.js"></script>
@@ -130,12 +105,8 @@
   <script src="~/js/script.js" asp-append-version="true"></script>
 </environment>
 
-
-
 <script>
-
   $(document).ready(function () {
-
     $('body').scrollspy({
       target: '.navbar-fixed-top',
       offset: 80
@@ -179,43 +150,8 @@
       return window.pageYOffset || docElem.scrollTop;
     }
     init();
-
   })();
 
-  // Activate WOW.js plugin for animation on scrol
+  // Activate WOW.js plugin for animation on scroll
   new WOW().init();
-
 </script>
-<!-- Additional style only for demo purpose -->
-<style>
-  .slick_demo_2 .ibox-content {
-    margin: 0 10px;
-  }
-</style>
-
-
-
-
-<environment names="Development,Staging,Production">
-  <link rel="stylesheet" href="~/lib/slick-carousel/slick/slick.css" />
-  <link rel="stylesheet" href="~/lib/slick-carousel/slick/slick-theme.css" />
-</environment>
-
-
-<environment names="Development">
-  <script src="~/lib/slick-carousel/slick/slick.js"></script>
-
-</environment>
-
-@section Scripts {
-
-  <script type="text/javascript">
-    function OnSelectionChange(select) {
-      var selectedOption = select.options[select.selectedIndex];
-
-
-      alert("The selected option is " + selectedOption.value);
-    }
-  </script>
-
-}

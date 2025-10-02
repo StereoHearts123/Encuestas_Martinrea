@@ -310,6 +310,53 @@ namespace EncuestasMartinreaEstampados.Class
       return ds;
     }
 
+    public static DataSet GetSurveyByDepartment(string departmentId)
+    {
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
+
+      using (SqlConnection conn = new SqlConnection(connectionString))
+      {
+        try
+        {
+          // Usamos el stored procedure GetPreguntaInfo para obtener las preguntas del departamento
+          SqlParameter[] parameters = new SqlParameter[1];
+          parameters[0] = new SqlParameter("@Id_Dpto", departmentId);
+          ds = SqlHelper.ExecuteDataset(conn, "GetInfoPregunta", parameters);
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetSurveyByDepartment: {ex.Message}");
+          throw;
+        }
+      }
+      return ds;
+    }
+
+
+    public static DataSet GetAnswersForQuestion(string questionId, string departmentId)
+    {
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
+
+      using (SqlConnection conn = new SqlConnection(connectionString))
+      {
+        try
+        {
+          // Usamos el stored procedure ReporteNew para obtener las respuestas
+          SqlParameter[] parameters = new SqlParameter[2];
+          parameters[0] = new SqlParameter("@Id_Dpto", departmentId);
+          parameters[1] = new SqlParameter("@Id_Pregunta", questionId);
+          ds = SqlHelper.ExecuteDataset(conn, "ReporteNew", parameters);
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetAnswersForQuestion: {ex.Message}");
+          throw;
+        }
+      }
+      return ds;
+    }
   }
 
   }

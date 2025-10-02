@@ -574,3 +574,7 @@ C:\Users\isaac.guerrero\source\repos\Encuestas\EncuestasMartinreaEstampados\encu
 C:\Users\isaac.guerrero\source\repos\Encuestas\EncuestasMartinreaEstampados\encuestasmartinreaestampados\obj\Debug\Encuesta.BDAF9500.Up2Date
 C:\Users\isaac.guerrero\source\repos\Encuestas\EncuestasMartinreaEstampados\encuestasmartinreaestampados\obj\Debug\EncuestasMartinreaEstampados.dll
 C:\Users\isaac.guerrero\source\repos\Encuestas\EncuestasMartinreaEstampados\encuestasmartinreaestampados\obj\Debug\EncuestasMartinreaEstampados.pdb
+C:\Users\isaac.guerrero\Source\Repos\Encuestas\EncuestasMartinreaEstampados\encuestasmartinreaestampados\bin\DocumentFormat.OpenXml.dll
+C:\Users\isaac.guerrero\Source\Repos\Encuestas\EncuestasMartinreaEstampados\encuestasmartinreaestampados\bin\DocumentFormat.OpenXml.Framework.dll
+C:\Users\isaac.guerrero\Source\Repos\Encuestas\EncuestasMartinreaEstampados\encuestasmartinreaestampados\bin\DocumentFormat.OpenXml.xml
+C:\Users\isaac.guerrero\Source\Repos\Encuestas\EncuestasMartinreaEstampados\encuestasmartinreaestampados\bin\DocumentFormat.OpenXml.Framework.xml
