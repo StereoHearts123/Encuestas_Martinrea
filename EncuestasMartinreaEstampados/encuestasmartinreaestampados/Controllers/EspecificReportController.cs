@@ -4,6 +4,7 @@ using EncuestasMartinreaEstampados.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using System.Web.Mvc;
 using static EncuestasMartinreaEstampados.Models.SurveyQuestion;
 using SurveyAnswer = EncuestasMartinreaEstampados.Models.SurveyAnswer;
@@ -29,121 +30,130 @@ namespace EncuestasMartinreaEstampados.Controllers
         DataSet GetValor = null;
         GetValor = GetInfoEncuesta.GetPregunta(IdDpto);
 
-        if (GetValor != null)
+        if (GetValor != null && GetValor.Tables.Count > 0 && GetValor.Tables[0].Rows.Count > 0)
         {
-          if (GetValor.Tables.Count > 0)
+          emp = new List<items>();
+          var surveyDataForCharts = new List<SurveyQuestion>();
+
+          foreach (DataRow row in GetValor.Tables[0].Rows)
           {
-            if (GetValor.Tables[0].Rows.Count > 0)
+            string id = row["Id_Encuesta"].ToString();
+            string Desc = row["Pregunta"].ToString();
+
+            DataSet GetValorReporte = null;
+            GetValorReporte = GetInfoEncuesta.GetReporte(IdDpto, id);
+
+            try
             {
-              emp = new List<items>();
-              var surveyDataForCharts = new List<SurveyQuestion>();
-
-              foreach (DataRow row in GetValor.Tables[0].Rows)
+              if (GetValorReporte != null && GetValorReporte.Tables.Count > 0 && GetValorReporte.Tables[0].Rows.Count > 0)
               {
-                string id = row["Id_Encuesta"].ToString();
-                string Desc = row["Pregunta"].ToString();
-
-                DataSet GetValorReporte = null;
-                GetValorReporte = GetInfoEncuesta.GetReporte(IdDpto, id);
-
-                try
+                var chartQuestion = new SurveyQuestion
                 {
-                  if (GetValorReporte != null && GetValorReporte.Tables.Count > 0 && GetValorReporte.Tables[0].Rows.Count > 0)
+                  Question = Desc,
+                  Answers = new List<SurveyAnswer>()
+                };
+
+                foreach (DataRow rowRe in GetValorReporte.Tables[0].Rows)
+                {
+                  string Pregunta = rowRe["Pregunta"].ToString();
+                  string Positivo = rowRe["Positivo"].ToString().Replace("%", "");
+                  string MuyDeAcuerdo = rowRe["MuyDeAcuerdo"].ToString().Replace("%", "");
+                  string DeAcuerdo = rowRe["DeAcuerdo"].ToString().Replace("%", "");
+                  string EnDesacuerdo = rowRe["EnDesacuerdo"].ToString().Replace("%", "");
+                  string MuyEnDesacuerdo = rowRe["MuyEnDesacuerdo"].ToString().Replace("%", "");
+
+                  // Agregar a la tabla
+                  emp.Add(new items()
                   {
-                    var chartQuestion = new SurveyQuestion
+                    Pregunta = Pregunta,
+                    Positivo = Positivo + "%",
+                    MuyDeAcuerdo = MuyDeAcuerdo + "%",
+                    DeAcuerdo = DeAcuerdo + "%",
+                    EnDesacuerdo = EnDesacuerdo + "%",
+                    MuyEnDesacuerdo = MuyEnDesacuerdo + "%",
+                  });
+
+                  // MEJORA: Usar decimal para manejar porcentajes con precisión
+                  // Agregar datos para gráficos - convertir porcentajes a números decimales
+                  if (!string.IsNullOrEmpty(Positivo) && decimal.TryParse(Positivo, out decimal positivoValue) && positivoValue > 0)
+                  {
+                    chartQuestion.Answers.Add(new SurveyAnswer
                     {
-                      Question = Desc,
-                      Answers = new List<SurveyAnswer>()
-                    };
-
-                    foreach (DataRow rowRe in GetValorReporte.Tables[0].Rows)
+                      Label = "Positivo",
+                      Count = positivoValue, // Cambiar a decimal si es necesario
+                      Percentage = positivoValue, // Agregar propiedad para porcentaje
+                      Color = "#4CAF50"
+                    });
+                  }
+                  if (!string.IsNullOrEmpty(MuyDeAcuerdo) && decimal.TryParse(MuyDeAcuerdo, out decimal muyDeAcuerdoValue) && muyDeAcuerdoValue > 0)
+                  {
+                    chartQuestion.Answers.Add(new SurveyAnswer
                     {
-                      string Pregunta = rowRe["Pregunta"].ToString();
-                      string Positivo = rowRe["Positivo"].ToString().Replace("%", "");
-                      string MuyDeAcuerdo = rowRe["MuyDeAcuerdo"].ToString().Replace("%", "");
-                      string DeAcuerdo = rowRe["DeAcuerdo"].ToString().Replace("%", "");
-                      string EnDesacuerdo = rowRe["EnDesacuerdo"].ToString().Replace("%", "");
-                      string MuyEnDesacuerdo = rowRe["MuyEnDesacuerdo"].ToString().Replace("%", "");
-
-                      // Agregar a la tabla
-                      emp.Add(new items()
-                      {
-                        Pregunta = Pregunta,
-                        Positivo = Positivo + "%",
-                        MuyDeAcuerdo = MuyDeAcuerdo + "%",
-                        DeAcuerdo = DeAcuerdo + "%",
-                        EnDesacuerdo = EnDesacuerdo + "%",
-                        MuyEnDesacuerdo = MuyEnDesacuerdo + "%",
-                      });
-
-                      // Agregar datos para gráficos - convertir porcentajes a números
-                      // Los gráficos necesitan valores numéricos, no porcentajes
-                      if (!string.IsNullOrEmpty(Positivo) && Positivo != "0")
-                      {
-                        chartQuestion.Answers.Add(new SurveyAnswer
-                        {
-                          Label = "Positivo",
-                          Count = Convert.ToInt32(Positivo),
-                          Color = "#4CAF50"
-                        });
-                      }
-                      if (!string.IsNullOrEmpty(MuyDeAcuerdo) && MuyDeAcuerdo != "0")
-                      {
-                        chartQuestion.Answers.Add(new SurveyAnswer
-                        {
-                          Label = "Muy de Acuerdo",
-                          Count = Convert.ToInt32(MuyDeAcuerdo),
-                          Color = "#8BC34A"
-                        });
-                      }
-                      if (!string.IsNullOrEmpty(DeAcuerdo) && DeAcuerdo != "0")
-                      {
-                        chartQuestion.Answers.Add(new SurveyAnswer
-                        {
-                          Label = "De Acuerdo",
-                          Count = Convert.ToInt32(DeAcuerdo),
-                          Color = "#CDDC39"
-                        });
-                      }
-                      if (!string.IsNullOrEmpty(EnDesacuerdo) && EnDesacuerdo != "0")
-                      {
-                        chartQuestion.Answers.Add(new SurveyAnswer
-                        {
-                          Label = "En Desacuerdo",
-                          Count = Convert.ToInt32(EnDesacuerdo),
-                          Color = "#FFC107"
-                        });
-                      }
-                      if (!string.IsNullOrEmpty(MuyEnDesacuerdo) && MuyEnDesacuerdo != "0")
-                      {
-                        chartQuestion.Answers.Add(new SurveyAnswer
-                        {
-                          Label = "Muy en Desacuerdo",
-                          Count = Convert.ToInt32(MuyEnDesacuerdo),
-                          Color = "#F44336"
-                        });
-                      }
-                    }
-
-                    // Solo agregar la pregunta si tiene respuestas para gráficos
-                    if (chartQuestion.Answers.Count > 0)
+                      Label = "Muy de Acuerdo",
+                      Count = muyDeAcuerdoValue,
+                      Percentage = muyDeAcuerdoValue,
+                      Color = "#8BC34A"
+                    });
+                  }
+                  if (!string.IsNullOrEmpty(DeAcuerdo) && decimal.TryParse(DeAcuerdo, out decimal deAcuerdoValue) && deAcuerdoValue > 0)
+                  {
+                    chartQuestion.Answers.Add(new SurveyAnswer
                     {
-                      surveyDataForCharts.Add(chartQuestion);
+                      Label = "De Acuerdo",
+                      Count = deAcuerdoValue,
+                      Percentage = deAcuerdoValue,
+                      Color = "#CDDC39"
+                    });
+                  }
+                  if (!string.IsNullOrEmpty(EnDesacuerdo) && decimal.TryParse(EnDesacuerdo, out decimal enDesacuerdoValue) && enDesacuerdoValue > 0)
+                  {
+                    chartQuestion.Answers.Add(new SurveyAnswer
+                    {
+                      Label = "En Desacuerdo",
+                      Count = enDesacuerdoValue,
+                      Percentage = enDesacuerdoValue,
+                      Color = "#FFC107"
+                    });
+                  }
+                  if (!string.IsNullOrEmpty(MuyEnDesacuerdo) && decimal.TryParse(MuyEnDesacuerdo, out decimal muyEnDesacuerdoValue) && muyEnDesacuerdoValue > 0)
+                  {
+                    chartQuestion.Answers.Add(new SurveyAnswer
+                    {
+                      Label = "Muy en Desacuerdo",
+                      Count = muyEnDesacuerdoValue,
+                      Percentage = muyEnDesacuerdoValue,
+                      Color = "#F44336"
+                    });
+                  }
+
+                  // MEJORA: Verificar que los porcentajes sumen aproximadamente 100%
+                  var totalPercentage = chartQuestion.Answers.Sum(a => a.Percentage);
+                  if (Math.Abs(totalPercentage - 100) > 1) // Permitir pequeñas diferencias por redondeo
+                  {
+                    // Normalizar los porcentajes para que sumen 100%
+                    foreach (var answer in chartQuestion.Answers)
+                    {
+                      answer.Percentage = Math.Round((answer.Percentage / totalPercentage) * 100, 1);
                     }
                   }
                 }
-                catch (Exception ex)
+
+                // Solo agregar la pregunta si tiene respuestas para gráficos
+                if (chartQuestion.Answers.Count > 0)
                 {
-                  // Log error
-                  System.Diagnostics.Debug.WriteLine($"Error procesando pregunta {id}: {ex.Message}");
+                  surveyDataForCharts.Add(chartQuestion);
                 }
               }
-
-              ViewBag.SurveyDataForCharts = Newtonsoft.Json.JsonConvert.SerializeObject(surveyDataForCharts);
-              ViewBag.DepartmentId = IdDpto;
-              return View(emp);
+            }
+            catch (Exception ex)
+            {
+              System.Diagnostics.Debug.WriteLine($"Error procesando pregunta {id}: {ex.Message}");
             }
           }
+
+          ViewBag.SurveyDataForCharts = Newtonsoft.Json.JsonConvert.SerializeObject(surveyDataForCharts);
+          ViewBag.DepartmentId = IdDpto;
+          return View(emp);
         }
       }
       return RedirectToAction("ReporteEspecifico", "EspecificReport");
