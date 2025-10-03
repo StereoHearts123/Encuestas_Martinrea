@@ -64,7 +64,7 @@
           if (StatusInt == 1 && Mes == mes.ToUpper() && IDdepto == CompDep)
           {
 
-         
+
             if (adminusers.Tables[0].Rows.Count > 0)
             {
               foreach (DataRow adminrow in adminusers.Tables[0].Rows)
@@ -288,15 +288,128 @@
 </div>
 @section Scripts {
   <script type="text/javascript">
-    $('#validate').click(function () {
-
-      if ($('#options').val().trim() === '' || $('#options').val().trim() === '0') {
-        alert('Debe seleccionar una opción');
-        return false;
-
-      } else {
-        alert('Campo correcto');
+    $(document).ready(function () {
+      // Inicializar Select2 si lo estás usando
+      if ($.fn.select2) {
+        $('.select2_demo_1').select2({
+          theme: 'bootstrap4',
+          placeholder: "Seleccione Respuesta",
+          allowClear: false
+        });
       }
+
+      // Validación del formulario
+      $('form').on('submit', function (e) {
+        let isValid = true;
+        let emptySelects = [];
+
+        // Validar cada select
+        $('select.validar_form').each(function (index) {
+          const select = $(this);
+          const selectedValue = select.val();
+
+          if (!selectedValue || selectedValue === '0') {
+            isValid = false;
+
+            // Resaltar el select vacío
+            select.addClass('is-invalid');
+
+            // Encontrar la pregunta correspondiente
+            const question = select.closest('.faq-item').find('.faq-question').text();
+            emptySelects.push(`• ${question}`);
+          } else {
+            select.removeClass('is-invalid');
+            select.addClass('is-valid');
+          }
+        });
+
+        if (!isValid) {
+          e.preventDefault(); // Detener el envío del formulario
+
+          // Mostrar mensaje con las preguntas faltantes
+          const message = `Por favor, responda las siguientes preguntas:\n\n${emptySelects.join('\n')}`;
+          Swal.fire({
+            icon: 'warning',
+            title: 'Campos incompletos',
+            html: `<div style="text-align: left; max-height: 300px; overflow-y: auto;">
+                       <p>Por favor, responda las siguientes preguntas:</p>
+                       <ul style="text-align: left;">
+                         ${emptySelects.map(item => `<li>${item.replace('• ', '')}</li>`).join('')}
+                       </ul>
+                     </div>`,
+            confirmButtonText: 'Entendido',
+            customClass: {
+              confirmButton: 'btn btn-warning'
+            }
+          });
+
+          // Scroll al primer select vacío
+          $('html, body').animate({
+            scrollTop: $('select.is-invalid').first().offset().top - 100
+          }, 500);
+        } else {
+          // Opcional: Mostrar mensaje de éxito antes de enviar
+          Swal.fire({
+            title: '¿Enviar respuestas?',
+            text: 'Una vez enviadas no podrá modificarlas',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Sí, enviar',
+            cancelButtonText: 'Cancelar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              // Continuar con el envío del formulario
+              $('form').off('submit').submit();
+            }
+          });
+
+          e.preventDefault(); // Prevenir envío inmediato
+        }
+      });
+
+      // Validación en tiempo real
+      $('select.validar_form').on('change', function () {
+        const select = $(this);
+        const selectedValue = select.val();
+
+        if (!selectedValue || selectedValue === '0') {
+          select.addClass('is-invalid');
+          select.removeClass('is-valid');
+        } else {
+          select.removeClass('is-invalid');
+          select.addClass('is-valid');
+        }
+      });
+
+      // También agregar estilos CSS para la validación
+      $('<style>')
+        .prop('type', 'text/css')
+        .html(`
+            .is-invalid {
+              border-color: #dc3545 !important;
+              background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath d='m5.8 3.6.4.4.4-.4'/%3e%3c/svg%3e") !important;
+              background-repeat: no-repeat;
+              background-position: right calc(0.375em + 0.1875rem) center;
+              background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+            }
+            .is-valid {
+              border-color: #198754 !important;
+              background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e") !important;
+              background-repeat: no-repeat;
+              background-position: right calc(0.375em + 0.1875rem) center;
+              background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+            }
+            .invalid-feedback {
+              display: block;
+              width: 100%;
+              margin-top: 0.25rem;
+              font-size: 0.875em;
+              color: #dc3545;
+            }
+          `)
+        .appendTo('head');
     });
   </script>
 }

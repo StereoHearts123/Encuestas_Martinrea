@@ -77,24 +77,24 @@
     flex-direction: column;
   }
 
-  .chart-container h5 {
-    font-size: 14px;
-    font-weight: 600;
-    margin-bottom: 15px;
-    color: #2c3e50;
-    line-height: 1.4;
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-    border-bottom: 2px solid #3498db;
-    padding-bottom: 10px;
-  }
+    .chart-container h5 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #2c3e50;
+      line-height: 1.4;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid #3498db;
+      padding-bottom: 10px;
+    }
 
-  .chart-container canvas {
-    flex: 1;
-    min-height: 200px;
-    max-height: 250px;
-  }
+    .chart-container canvas {
+      flex: 1;
+      min-height: 200px;
+      max-height: 250px;
+    }
 
   .chart-legend {
     margin-top: 15px;
@@ -104,14 +104,14 @@
     border: 1px solid #e9ecef;
   }
 
-  .chart-legend .row {
-    margin: 0 -5px;
-  }
+    .chart-legend .row {
+      margin: 0 -5px;
+    }
 
-  .chart-legend .col-md-6 {
-    padding: 0 5px;
-    margin-bottom: 8px;
-  }
+    .chart-legend .col-md-6 {
+      padding: 0 5px;
+      margin-bottom: 8px;
+    }
 
   .color-box {
     width: 16px;
@@ -153,15 +153,15 @@
     border-left: none;
   }
 
-  .section-title h4 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-  }
+    .section-title h4 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
 
-  .section-title h4 i {
-    margin-right: 10px;
-  }
+      .section-title h4 i {
+        margin-right: 10px;
+      }
 
   /* Mejoras para la tabla */
   .table-responsive {
@@ -190,20 +190,23 @@
 
   /* Responsive */
   media (max-width: 768px) {
-    .charts-grid {
-      grid-template-columns: 1fr;
-      gap: 15px;
-    }
+    .charts-grid
 
-    .chart-container {
-      height: 350px;
-      min-height: 350px;
-      padding: 15px;
-    }
+  {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .chart-container {
+    height: 350px;
+    min-height: 350px;
+    padding: 15px;
+  }
 
     .chart-container h5 {
       font-size: 13px;
     }
+
   }
 
   /* Efectos hover para mejor interactividad */
@@ -224,6 +227,21 @@
     font-size: 12px;
     color: #6c757d;
   }
+
+  /* Estilo para el botón de Excel */
+  .btn-excel {
+    background-color: #217346;
+    color: white;
+    border: none;
+    transition: all 0.3s ease;
+  }
+
+    .btn-excel:hover {
+      background-color: #1a5c38;
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
 </style>
 
 <!-- PRIMERO carga jQuery y las librerías necesarias -->
@@ -231,6 +249,8 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<!-- Librería para exportar a Excel -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <environment names="Development">
   <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.css")" />
@@ -252,6 +272,9 @@
   <div class="ibox-content">
     <!-- Botones de exportación -->
     <div class="export-buttons">
+      <button class="btn btn-excel" onclick="exportToExcel()">
+        <i class="fa fa-file-excel-o"></i> Exportar a Excel
+      </button>
       <button class="btn btn-success" onclick="exportToPDF()">
         <i class="fa fa-download"></i> Exportar a PDF
       </button>
@@ -373,6 +396,80 @@
             $('#table1 tfoot tr td').eq(4).text((DesAcuerdo / TotalFilas).toFixed() + "%");
             $('#table1 tfoot tr td').eq(5).text((MuyDesacuerdo / TotalFilas).toFixed() + "%");
         }
+    }
+
+    // FUNCIÓN PARA EXPORTAR A EXCEL
+    function exportToExcel() {
+        try {
+            // Obtener la tabla
+            const table = document.getElementById('table1');
+
+            // Crear un libro de Excel
+            const wb = XLSX.utils.book_new();
+
+            // Convertir la tabla a una hoja de trabajo
+            const ws = XLSX.utils.table_to_sheet(table, {raw: true});
+
+            // Ajustar el ancho de las columnas para mejor visualización
+            const colWidths = [];
+            const range = XLSX.utils.decode_range(ws['!ref']);
+
+            for (let C = range.s.c; C <= range.e.c; ++C) {
+                let maxWidth = 0;
+                for (let R = range.s.r; R <= range.e.r; ++R) {
+                    const cell = XLSX.utils.encode_cell({r: R, c: C});
+                    if (ws[cell] && ws[cell].v) {
+                        const cellValue = String(ws[cell].v);
+                        maxWidth = Math.max(maxWidth, cellValue.length);
+                    }
+                }
+                // Ajustar el ancho mínimo y máximo
+                colWidths.push({wch: Math.min(Math.max(maxWidth + 2, 10), 50)});
+            }
+
+            ws['!cols'] = colWidths;
+
+            // Agregar la hoja al libro
+            XLSX.utils.book_append_sheet(wb, ws, "Resultados Encuestas");
+
+            // Generar nombre de archivo con fecha
+            const date = new Date().toISOString().split('T')[0];
+            const fileName = `Reporte_Encuestas_${date}.xlsx`;
+
+            // Descargar el archivo
+            XLSX.writeFile(wb, fileName);
+
+            // Mostrar mensaje de éxito
+            showAlert('¡Archivo Excel generado correctamente!', 'success');
+
+        } catch (error) {
+            console.error('Error al exportar a Excel:', error);
+            showAlert('Error al generar el archivo Excel: ' + error.message, 'danger');
+        }
+    }
+
+    // Función auxiliar para mostrar alertas
+    function showAlert(message, type) {
+        // Crear alerta
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="close" data-dismiss="alert">
+                <span>&times;</span>
+            </button>
+        `;
+
+        // Insertar después de los botones de exportación
+        const exportButtons = document.querySelector('.export-buttons');
+        exportButtons.parentNode.insertBefore(alertDiv, exportButtons.nextSibling);
+
+        // Auto-eliminar después de 5 segundos
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.parentNode.removeChild(alertDiv);
+            }
+        }, 5000);
     }
 
     // ESTA ES LA FUNCIÓN PRINCIPAL PARA LOS GRÁFICOS DE PASTEL
@@ -728,65 +825,131 @@
             <title>Reporte de Encuestas</title>
             <style>
                 media print {
+                    page {
+                        size: A4 landscape;
+                        margin: 1.5cm;
+                        marks: crop cross;
+                    }
+
                     body {
                         margin: 0;
-                        padding: 20px;
-                        font-family: Arial, sans-serif;
-                        font-size: 12pt;
+                        padding: 0;
+                        font-family: "Segoe UI", Arial, sans-serif;
+                        font-size: 11pt;
+                        line-height: 1.4;
+                        color: #333;
+                        background: white;
                     }
+
                     .no-print {
                         display: none !important;
                     }
+
                     .print-section {
-                        margin-bottom: 30px;
+                        margin-bottom: 35px;
                         page-break-inside: avoid;
+                        break-inside: avoid;
                     }
+
                     .print-title {
-                        font-size: 18pt;
-                        font-weight: bold;
+                        font-size: 20pt;
+                        font-weight: 700;
                         text-align: center;
-                        margin-bottom: 10px;
+                        margin-bottom: 15px;
+                        color: #2c3e50;
+                        padding-bottom: 10px;
+                        border-bottom: 3px double #2c3e50;
+                        text-transform: uppercase;
+                        letter-spacing: 1px;
                     }
+
                     .print-subtitle {
                         font-size: 14pt;
-                        font-weight: bold;
-                        margin: 15px 0 10px 0;
-                        border-bottom: 2px solid #333;
+                        font-weight: 600;
+                        margin: 20px 0 12px 0;
+                        border-bottom: 1px solid #7f8c8d;
                         padding-bottom: 5px;
+                        color: #34495e;
                     }
+
+                    .metadata {
+                        text-align: center;
+                        margin-bottom: 25px;
+                        font-style: italic;
+                        color: #7f8c8d;
+                        font-size: 10pt;
+                    }
+
                     table {
                         width: 100%;
                         border-collapse: collapse;
-                        margin-bottom: 15px;
+                        margin-bottom: 20px;
+                        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
                     }
-                    th, td {
-                        border: 1px solid #000;
+
+                    th {
+                        background-color: #34495e;
+                        color: white;
+                        font-weight: 600;
+                        padding: 10px 8px;
+                        text-align: center;
+                        border: 1px solid #2c3e50;
+                    }
+
+                    td {
+                        border: 1px solid #bdc3c7;
                         padding: 8px;
                         text-align: center;
                     }
-                    th {
-                        background-color: #f0f0f0;
-                        font-weight: bold;
+
+                    tr:nth-child(even) {
+                        background-color: #f8f9fa;
                     }
+
                     .chart-container {
                         page-break-inside: avoid;
-                        margin: 20px 0;
+                        break-inside: avoid;
+                        margin: 25px 0;
                         text-align: center;
+                        border: 1px solid #ecf0f1;
+                        padding: 15px;
+                        background-color: #fdfdfd;
                     }
+
                     .chart-container canvas {
                         max-width: 100%;
                         height: auto;
+                        display: block;
+                        margin: 0 auto;
                     }
-                }
-                page {
-                    size: landscape;
-                    margin: 1cm;
+
+                    .chart-title {
+                        font-weight: 600;
+                        margin-bottom: 10px;
+                        color: #2c3e50;
+                        font-size: 12pt;
+                    }
+
+                    .page-break {
+                        page-break-before: always;
+                    }
+
+                    .footer {
+                        position: fixed;
+                        bottom: 0;
+                        width: 100%;
+                        text-align: center;
+                        font-size: 9pt;
+                        color: #7f8c8d;
+                        border-top: 1px solid #ecf0f1;
+                        padding-top: 5px;
+                    }
                 }
             </style>
         </head>
         <body>
             <div class="print-title">REPORTE DE ENCUESTAS - TABLA Y GRÁFICOS</div>
-            <div style="text-align: center; margin-bottom: 20px;">
+            <div class="metadata">
                 Generado el: ${new Date().toLocaleDateString()}
             </div>
 
@@ -818,5 +981,4 @@
         };
     };
     }
-
-</script>
+</script></script>
