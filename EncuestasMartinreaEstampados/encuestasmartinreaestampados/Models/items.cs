@@ -9,7 +9,7 @@ namespace EncuestasMartinreaEstampados.Models
   {
     public string idPregunta { get; set; }
     public string Pregunta { get; set; }
-    public string Positivo { get; set; }
+   
     public string MuyDeAcuerdo { get; set; }
     public string DeAcuerdo { get; set; }
     public string EnDesacuerdo { get; set; }

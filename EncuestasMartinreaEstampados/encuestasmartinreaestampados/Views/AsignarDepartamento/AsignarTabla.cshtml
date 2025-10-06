@@ -159,21 +159,18 @@
                 </tr>
               </thead>
               <tbody>
-                @foreach (var encuesta in Model)
+                @foreach (var Encuesta in Model)
                 {
                   <tr>
-                    <td>@encuesta.Pregunta</td>
-                    <td>@encuesta.Mes</td>
+                    <td>@Encuesta.Pregunta</td>
+                    <td>@Encuesta.Mes</td>
                   </tr>
                 }
               </tbody>
             </table>
             <br />
 
-            @using (Html.BeginForm("SetEncuesta", "DatasInsert", FormMethod.Post, new { @class = "form-horizontal", role = "form", id = "asignacionForm" }))
-            {
-              @Html.AntiForgeryToken()
-
+            @{
               string encuesta = "";
               string mes = "";
               foreach (var item in Model)
@@ -182,7 +179,15 @@
                 mes = item.Mes;
               }
 
-              <!-- Campos ocultos CORREGIDOS -->
+              // Obtener departamentos asignados
+              var departamentosAsignados = ViewBag.DepartamentosAsignados as List<int> ?? new List<int>();
+            }
+
+            @using (Html.BeginForm("SetEncuesta", "DatasInsert", FormMethod.Post, new { @class = "form-horizontal", role = "form", id = "asignacionForm" }))
+            {
+              @Html.AntiForgeryToken()
+
+              <!-- Campos ocultos -->
               <input type="hidden" name="NombreEn" value="@encuesta" />
               <input type="hidden" name="Mes" value="@mes" />
 
@@ -190,35 +195,35 @@
                 <div class="divchecks">
                   <table class="TableChecks">
                     <tr>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="9" />SISTEMAS</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="5" />INGENIERIA</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="4" />PRODUCCION</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="18" />RECURSOS HUMANOS</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="17" />PROYECTOS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="9" @(departamentosAsignados.Contains(9) ? "checked" : "") />SISTEMAS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="5" @(departamentosAsignados.Contains(5) ? "checked" : "") />INGENIERIA</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="4" @(departamentosAsignados.Contains(4) ? "checked" : "") />PRODUCCION</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="18" @(departamentosAsignados.Contains(18) ? "checked" : "") />RECURSOS HUMANOS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="17" @(departamentosAsignados.Contains(17) ? "checked" : "") />PROYECTOS</label></td>
                     </tr>
                     <tr>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="7" />CALIDAD</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="2" />TOOL ROOM</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="11" />FINANZAS</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="3" />GERENCIA GENERAL</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="8" />NUEVOS NEGOCIOS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="7" @(departamentosAsignados.Contains(7) ? "checked" : "") />CALIDAD</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="2" @(departamentosAsignados.Contains(2) ? "checked" : "") />TOOL ROOM</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="11" @(departamentosAsignados.Contains(11) ? "checked" : "") />FINANZAS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="3" @(departamentosAsignados.Contains(3) ? "checked" : "") />GERENCIA GENERAL</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="8" @(departamentosAsignados.Contains(8) ? "checked" : "") />NUEVOS NEGOCIOS</label></td>
                     </tr>
                     <tr>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="13" />PRODUCCION MODULOS</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="6" />LASER PLACA</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="10" />PINTURA</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="14" />SCO</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="15" />MEJORA CONTINUA</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="13" @(departamentosAsignados.Contains(13) ? "checked" : "") />PRODUCCION MODULOS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="6" @(departamentosAsignados.Contains(6) ? "checked" : "") />LASER PLACA</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="10" @(departamentosAsignados.Contains(10) ? "checked" : "") />PINTURA</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="14" @(departamentosAsignados.Contains(14) ? "checked" : "") />SCO</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="15" @(departamentosAsignados.Contains(15) ? "checked" : "") />MEJORA CONTINUA</label></td>
                     </tr>
                     <tr>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="16" />LABORATORIO MEDICION</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="12" />GERENCIA</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="1" />MANTENIMIENTO</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="16" @(departamentosAsignados.Contains(16) ? "checked" : "") />LABORATORIO MEDICION</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="12" @(departamentosAsignados.Contains(12) ? "checked" : "") />GERENCIA</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="1" @(departamentosAsignados.Contains(1) ? "checked" : "") />MANTENIMIENTO</label></td>
                     </tr>
                   </table>
                 </div>
 
-                <button class="btn btn-primary btn-sm" type="submit" id="botonchecks">Asignar</button>
+                <button class="btn btn-primary btn-sm" type="submit" id="botonchecks">Actualizar Asignación</button>
               </div>
             }
           </div>
@@ -230,19 +235,61 @@
 
 @section Scripts {
   <script>
-    $(document).ready(function () {
-      $('#asignacionForm').on('submit', function (e) {
-        // Validar que se seleccione al menos un departamento
-        var departamentosSeleccionados = $('input[name="DepartamentosSeleccionados"]:checked').length;
+        $(document).ready(function () {
+            // Manejar cambios en los checkboxes para desasignar
+            $('input[name="DepartamentosSeleccionados"]').change(function () {
+                var checkbox = $(this);
+                var wasChecked = checkbox.data('was-checked');
+                var isNowChecked = checkbox.is(':checked');
 
-        if (departamentosSeleccionados === 0) {
-          e.preventDefault();
-          alert('Por favor seleccione al menos un departamento');
-          return false;
-        }
+                // Si estaba marcado y ahora no está marcado, desasignar
+                if (wasChecked && !isNowChecked) {
+                    if (confirm('¿Está seguro que desea desasignar este departamento de la encuesta?')) {
+                        var departamentoId = checkbox.val();
+                        var nombreEncuesta = $('input[name="NombreEn"]').val();
 
-        return true;
-      });
-    });
+                        // Llamar al servidor para desasignar
+                        $.post('@Url.Action("DesasignarDepartamento", "AsignarDepartamento")', {
+                            nombreEncuesta: nombreEncuesta,
+                            idDepartamento: departamentoId
+                        }, function(response) {
+                            if (response.success) {
+                                alert('Departamento desasignado correctamente');
+                            } else {
+                                alert('Error al desasignar el departamento');
+                                checkbox.prop('checked', true); // Revertir el cambio
+                            }
+                        }).fail(function() {
+                            alert('Error al desasignar el departamento');
+                            checkbox.prop('checked', true); // Revertir el cambio
+                        });
+                    } else {
+                        // Si el usuario cancela, revertir el cambio
+                        checkbox.prop('checked', true);
+                    }
+                }
+
+                // Actualizar el estado anterior
+                checkbox.data('was-checked', isNowChecked);
+            });
+
+            // Inicializar el estado anterior de los checkboxes
+            $('input[name="DepartamentosSeleccionados"]').each(function() {
+                $(this).data('was-checked', $(this).is(':checked'));
+            });
+
+            // Validación del formulario
+            $('#asignacionForm').on('submit', function (e) {
+                var departamentosSeleccionados = $('input[name="DepartamentosSeleccionados"]:checked').length;
+
+                if (departamentosSeleccionados === 0) {
+                    e.preventDefault();
+                    alert('Por favor seleccione al menos un departamento');
+                    return false;
+                }
+
+                return true;
+            });
+        });
   </script>
 }

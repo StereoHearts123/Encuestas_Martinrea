@@ -1,79 +1,107 @@
 using EncuestasMartinreaEstampados.Class;
 using EncuestasMartinreaEstampados.Models;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Web.Mvc;
 
 namespace EncuestasMartinreaEstampados.Controllers
 {
-    public class AsignarDepartamentoController : Controller
-    {
-    private List <PreguntaEncuestas> preguntas;
+  public class AsignarDepartamentoController : Controller
+  {
+    private List<PreguntaEncuestas> preguntas;
+
     // GET: AsignarDepartamento
     public ActionResult Asignar()
-        {
-            return View();
-        }
-
+    {
+      return View();
+    }
 
     public ActionResult AsignarTabla(string NombreEncuesta)
     {
-
-
-
       if (ModelState.IsValid)
       {
-
-
         preguntas = new List<PreguntaEncuestas>();
         DataSet GetValor = null;
         GetValor = GetInfoEncuesta.ObtenerPregunta(NombreEncuesta);
 
-        if (GetValor != null)
+        if (GetValor != null && GetValor.Tables.Count > 0 && GetValor.Tables[0].Rows.Count > 0)
         {
-          if (GetValor.Tables.Count > 0)
+          foreach (DataRow row in GetValor.Tables[0].Rows)
           {
-            if (GetValor.Tables[0].Rows.Count > 0)
+            string pregunta = row["Pregunta"].ToString();
+            string mes = row["Fecha_Alta"].ToString();
+            string nombreEncuesta = row["NombreEncuesta"].ToString();
+
+            preguntas.Add(new PreguntaEncuestas()
             {
-              
-              foreach (DataRow row in GetValor.Tables[0].Rows)
-              {
-                string pregunta = @row["Pregunta"].ToString();
-
-                string mes = @row["Fecha_Alta"].ToString();
-
-                string nombreEncuesta = @row["NombreEncuesta"].ToString();
-
-               
-                preguntas.Add(
-                     new PreguntaEncuestas()
-                     {    
-                       Id = nombreEncuesta,
-                       Pregunta = pregunta,
-                       Mes = mes
-                     });
-
-
-
-
-              }
-              return View(preguntas);
-
-            }
-
+              Id = nombreEncuesta,
+              Pregunta = pregunta,
+              Mes = mes
+            });
           }
 
+          // Obtener departamentos asignados a esta encuesta
+          DataSet departamentosAsignados = GetInfoEncuesta.GetDepartamentosAsignados(NombreEncuesta);
+          List<int> departamentosIds = new List<int>();
+
+          if (departamentosAsignados != null && departamentosAsignados.Tables.Count > 0)
+          {
+            foreach (DataRow row in departamentosAsignados.Tables[0].Rows)
+            {
+              departamentosIds.Add(Convert.ToInt32(row["Id_Dpto"]));
+            }
+          }
+
+          ViewBag.DepartamentosAsignados = departamentosIds;
+          return View(preguntas);
         }
         else
         {
-
           ViewBag.Message = "Recurso No Disponible";
-
         }
-
       }
       return RedirectToAction("AsignarTabla", "AsignarDepartamento");
+    }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public ActionResult BorrarTodasLasPreguntas()
+    {
+      try
+      {
+        // Lógica para borrar todas las preguntas usando TRUNCATE TABLE
+        bool resultado = GetInfoEncuesta.BorrarTodasLasPreguntas();
+
+        if (resultado)
+        {
+          TempData["Success"] = "Todas las preguntas han sido borradas exitosamente.";
+        }
+        else
+        {
+          TempData["Error"] = "No se pudieron borrar las preguntas.";
+        }
+      }
+      catch (System.Exception ex)
+      {
+        TempData["Error"] = "Error al borrar las preguntas: " + ex.Message;
+      }
+
+      return RedirectToAction("Asignar");
+    }
+
+    [HttpPost]
+    public JsonResult DesasignarDepartamento(string nombreEncuesta, int idDepartamento)
+    {
+      try
+      {
+        bool resultado = GetInfoEncuesta.DesasignarDepartamento(nombreEncuesta, idDepartamento);
+        return Json(new { success = resultado });
+      }
+      catch (Exception ex)
+      {
+        return Json(new { success = false, error = ex.Message });
+      }
     }
   }
 }

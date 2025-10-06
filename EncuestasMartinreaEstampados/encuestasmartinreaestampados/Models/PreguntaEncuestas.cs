@@ -12,3 +12,4 @@ namespace EncuestasMartinreaEstampados.Models
     public string Id { get; set; }
   }
 }
+

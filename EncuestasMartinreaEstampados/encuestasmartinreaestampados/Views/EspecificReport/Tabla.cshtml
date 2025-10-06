@@ -296,7 +296,7 @@
         <thead>
           <tr class="titulos">
             <td bgcolor="white">Pregunta</td>
-            <td bgcolor="darkblue">Positivo</td>
+ 
             <td bgcolor="darkblue">Muy de Acuerdo</td>
             <td bgcolor="darkblue">De Acuerdo</td>
             <td bgcolor="darkblue">En Desacuerdo</td>
@@ -308,7 +308,7 @@
           {
             <tr class="titulo">
               <td>@pregunta.Pregunta</td>
-              <td>@pregunta.Positivo%</td>
+        
               <td>@pregunta.MuyDeAcuerdo%</td>
               <td>@pregunta.DeAcuerdo%</td>
               <td>@pregunta.EnDesacuerdo%</td>
@@ -319,7 +319,7 @@
         <tfoot>
           <tr class="total">
             <td bgcolor="darkblue">Calificación General</td>
-            <td></td>
+         
             <td></td>
             <td></td>
             <td></td>
@@ -343,247 +343,86 @@
 <!-- AHORA el script principal después de cargar todas las librerías -->
 <script>
     // Datos para gráficos desde el ViewBag
-    var surveyData = @Html.Raw(ViewBag.SurveyDataForCharts ?? "[]");
-    var departmentId = '@ViewBag.DepartmentId';
+var surveyData = @Html.Raw(ViewBag.SurveyDataForCharts ?? "[]");
+var departmentId = '@ViewBag.DepartmentId';
 
-    $(document).ready(function () {
-        console.log('jQuery cargado correctamente');
-        console.log('Datos para gráficos:', surveyData);
+$(document).ready(function () {
+    console.log('jQuery cargado correctamente');
+    console.log('Datos para gráficos:', surveyData);
 
-        // Calcular promedios para la tabla
-        calcularPromedios();
+    // Calcular promedios para la tabla
+    calcularPromedios();
 
-        // Generar gráficos - ESTA ES LA FUNCIÓN CORRECTA
-        if (surveyData && surveyData.length > 0) {
-            renderPieCharts(surveyData); // Cambié esto a renderPieCharts
-        } else {
-            $('#chartsContainer').html('<div class="alert alert-info">No hay datos suficientes para generar gráficos</div>');
-        }
+    // Generar gráficos - USANDO LA FUNCIÓN CORRECTA
+    if (surveyData && surveyData.length > 0) {
+        renderAllCharts(surveyData);
+    } else {
+        $('#chartsContainer').html('<div class="alert alert-info">No hay datos suficientes para generar gráficos</div>');
+    }
 
-        // Scroll para tabla
-        $('table').on('scroll', function () {
-            $("#" + this.id + " > *").width($(this).width() + $(this).scrollLeft());
-        });
+    // Scroll para tabla
+    $('table').on('scroll', function () {
+        $("#" + this.id + " > *").width($(this).width() + $(this).scrollLeft());
+    });
+});
+
+function calcularPromedios() {
+    var MuyAcuerdo = 0;
+    var Acuerdo = 0;
+    var DesAcuerdo = 0;
+    var MuyDesacuerdo = 0;
+    var TotalFilas = 0;
+
+    $('#table1 tbody').find('tr').each(function (i, el) {
+        var muyAcuerdoText = $(this).find('td').eq(1).text().replace('%', '');
+        var acuerdoText = $(this).find('td').eq(2).text().replace('%', '');
+        var desAcuerdoText = $(this).find('td').eq(3).text().replace('%', '');
+        var muyDesacuerdoText = $(this).find('td').eq(4).text().replace('%', '');
+
+        MuyAcuerdo += parseFloat(muyAcuerdoText) || 0;
+        Acuerdo += parseFloat(acuerdoText) || 0;
+        DesAcuerdo += parseFloat(desAcuerdoText) || 0;
+        MuyDesacuerdo += parseFloat(muyDesacuerdoText) || 0;
+        TotalFilas++;
     });
 
-    function calcularPromedios() {
-        var Positivo = 0;
-        var MuyAcuerdo = 0;
-        var Acuerdo = 0;
-        var DesAcuerdo = 0;
-        var MuyDesacuerdo = 0;
-        var TotalFilas = 0;
-
-        $('#table1 tbody').find('tr').each(function (i, el) {
-            var positivoText = $(this).find('td').eq(1).text().replace('%', '');
-            var muyAcuerdoText = $(this).find('td').eq(2).text().replace('%', '');
-            var acuerdoText = $(this).find('td').eq(3).text().replace('%', '');
-            var desAcuerdoText = $(this).find('td').eq(4).text().replace('%', '');
-            var muyDesacuerdoText = $(this).find('td').eq(5).text().replace('%', '');
-
-            Positivo += parseFloat(positivoText) || 0;
-            MuyAcuerdo += parseFloat(muyAcuerdoText) || 0;
-            Acuerdo += parseFloat(acuerdoText) || 0;
-            DesAcuerdo += parseFloat(desAcuerdoText) || 0;
-            MuyDesacuerdo += parseFloat(muyDesacuerdoText) || 0;
-        });
-
-        var TotalFilas = $("#table1 tbody tr").length;
-        if (TotalFilas > 0) {
-            $('#table1 tfoot tr td').eq(1).text((Positivo / TotalFilas).toFixed() + "%");
-            $('#table1 tfoot tr td').eq(2).text((MuyAcuerdo / TotalFilas).toFixed() + "%");
-            $('#table1 tfoot tr td').eq(3).text((Acuerdo / TotalFilas).toFixed() + "%");
-            $('#table1 tfoot tr td').eq(4).text((DesAcuerdo / TotalFilas).toFixed() + "%");
-            $('#table1 tfoot tr td').eq(5).text((MuyDesacuerdo / TotalFilas).toFixed() + "%");
-        }
+    if (TotalFilas > 0) {
+        $('#table1 tfoot tr td').eq(1).text((MuyAcuerdo / TotalFilas).toFixed() + "%");
+        $('#table1 tfoot tr td').eq(2).text((Acuerdo / TotalFilas).toFixed() + "%");
+        $('#table1 tfoot tr td').eq(3).text((DesAcuerdo / TotalFilas).toFixed() + "%");
+        $('#table1 tfoot tr td').eq(4).text((MuyDesacuerdo / TotalFilas).toFixed() + "%");
     }
+}
 
-    // FUNCIÓN PARA EXPORTAR A EXCEL
-    function exportToExcel() {
-        try {
-            // Obtener la tabla
-            const table = document.getElementById('table1');
-
-            // Crear un libro de Excel
-            const wb = XLSX.utils.book_new();
-
-            // Convertir la tabla a una hoja de trabajo
-            const ws = XLSX.utils.table_to_sheet(table, {raw: true});
-
-            // Ajustar el ancho de las columnas para mejor visualización
-            const colWidths = [];
-            const range = XLSX.utils.decode_range(ws['!ref']);
-
-            for (let C = range.s.c; C <= range.e.c; ++C) {
-                let maxWidth = 0;
-                for (let R = range.s.r; R <= range.e.r; ++R) {
-                    const cell = XLSX.utils.encode_cell({r: R, c: C});
-                    if (ws[cell] && ws[cell].v) {
-                        const cellValue = String(ws[cell].v);
-                        maxWidth = Math.max(maxWidth, cellValue.length);
-                    }
-                }
-                // Ajustar el ancho mínimo y máximo
-                colWidths.push({wch: Math.min(Math.max(maxWidth + 2, 10), 50)});
-            }
-
-            ws['!cols'] = colWidths;
-
-            // Agregar la hoja al libro
-            XLSX.utils.book_append_sheet(wb, ws, "Resultados Encuestas");
-
-            // Generar nombre de archivo con fecha
-            const date = new Date().toISOString().split('T')[0];
-            const fileName = `Reporte_Encuestas_${date}.xlsx`;
-
-            // Descargar el archivo
-            XLSX.writeFile(wb, fileName);
-
-            // Mostrar mensaje de éxito
-            showAlert('¡Archivo Excel generado correctamente!', 'success');
-
-        } catch (error) {
-            console.error('Error al exportar a Excel:', error);
-            showAlert('Error al generar el archivo Excel: ' + error.message, 'danger');
-        }
-    }
-
-    // Función auxiliar para mostrar alertas
-    function showAlert(message, type) {
-        // Crear alerta
-        const alertDiv = document.createElement('div');
-        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
-        alertDiv.innerHTML = `
-            ${message}
-            <button type="button" class="close" data-dismiss="alert">
-                <span>&times;</span>
-            </button>
-        `;
-
-        // Insertar después de los botones de exportación
-        const exportButtons = document.querySelector('.export-buttons');
-        exportButtons.parentNode.insertBefore(alertDiv, exportButtons.nextSibling);
-
-        // Auto-eliminar después de 5 segundos
-        setTimeout(() => {
-            if (alertDiv.parentNode) {
-                alertDiv.parentNode.removeChild(alertDiv);
-            }
-        }, 5000);
-    }
-
-    // ESTA ES LA FUNCIÓN PRINCIPAL PARA LOS GRÁFICOS DE PASTEL
-    function renderPieCharts(surveyData) {
-        const container = $('#chartsContainer');
-        container.empty();
-
-        surveyData.forEach(function (question, index) {
-            // Crear el contenedor para cada gráfico
-            const chartId = 'pieChart-' + index;
-            const total = question.Answers.reduce((sum, answer) => sum + answer.Count, 0);
-
-            if (total > 0) {
-                const chartHtml = `
-                    <div class="chart-container">
-                        <h5>${question.Question}</h5>
-                        <canvas id="${chartId}"></canvas>
-                        <div class="chart-legend mt-3" id="legend-${chartId}"></div>
-                        <div class="text-center mt-2">
-                            <small class="text-muted">Total de respuestas: ${total}</small>
-                        </div>
-                    </div>
-                `;
-                container.append(chartHtml);
-
-                // Renderizar el gráfico
-                var ctx = document.getElementById(chartId).getContext('2d');
-                var labels = question.Answers.map(function (a) { return a.Label; });
-                var data = question.Answers.map(function (a) { return a.Percentage || a.Count; }); // Usa Percentage si existe, si no Count
-                var colors = question.Answers.map(function (a) { return a.Color; });
-
-                new Chart(ctx, {
-                    type: 'pie',
-                    data: {
-                        labels: labels,
-                        datasets: [{
-                            data: data,
-                            backgroundColor: colors,
-                            borderWidth: 1
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        plugins: {
-                            legend: {
-                                position: 'bottom',
-                            },
-                            tooltip: {
-                                callbacks: {
-                                    label: function (context) {
-                                        var label = context.label || '';
-                                        var value = context.raw || 0;
-                                        return label + ': ' + value + '%';
-                                    }
-                                }
-                            }
-                        }
-                    }
-                });
-
-                // Renderizar leyenda
-                renderLegend('legend-' + chartId, question.Answers, total);
-            }
-        });
-
-        if (container.children().length === 0) {
-            container.html('<div class="alert alert-info">No hay datos suficientes para generar gráficos</div>');
-        }
-    }
-
-    function renderLegend(legendId, answers, total) {
-        const legend = document.getElementById(legendId);
-        let legendHtml = '<div class="row">';
-
-        answers.forEach(answer => {
-            const percentage = answer.Percentage || ((answer.Count / total) * 100).toFixed(1);
-            legendHtml += `
-                <div class="col-md-6 mb-2">
-                    <div class="d-flex align-items-center">
-                        <div class="color-box" style="background-color: ${answer.Color};"></div>
-                        <span>${answer.Label}: ${answer.Count} (${percentage}%)</span>
-                    </div>
-                </div>
-            `;
-        });
-
-        legendHtml += '</div>';
-        legend.innerHTML = legendHtml;
-    }
-
-    function renderAllCharts(surveyData) {
+// FUNCIÓN CORREGIDA PARA RENDERIZAR GRÁFICOS
+function renderAllCharts(surveyData) {
     const container = $('#chartsContainer');
     container.empty();
 
+    console.log('Renderizando gráficos con datos:', surveyData);
+
     if (!surveyData || surveyData.length === 0) {
-      container.html('<div class="alert alert-info">No hay datos suficientes para generar gráficos</div>');
-      return;
+        container.html('<div class="alert alert-info">No hay datos suficientes para generar gráficos</div>');
+        return;
     }
 
     surveyData.forEach(function (question, index) {
-      // Verificar que la pregunta tenga respuestas
-      if (!question.Answers || question.Answers.length === 0) {
-        console.warn(`La pregunta "${question.Question}" no tiene respuestas`);
-        return;
-      }
+        // Verificar que la pregunta tenga respuestas
+        if (!question.Answers || question.Answers.length === 0) {
+            console.warn(`La pregunta "${question.Question}" no tiene respuestas`);
+            return;
+        }
 
-      const chartId = 'pieChart-' + index;
-      const legendId = 'legend-' + chartId;
+        const chartId = 'pieChart-' + index;
+        const legendId = 'legend-' + chartId;
 
-      // Calcular total
-      const total = question.Answers.reduce((sum, answer) => sum + (answer.Count || 0), 0);
+        // Calcular total
+        const total = question.Answers.reduce((sum, answer) => sum + (answer.Count || 0), 0);
 
-      if (total > 0) {
-        const chartHtml = `
+        console.log(`Pregunta: ${question.Question}, Total respuestas: ${total}`);
+
+        if (total > 0) {
+            const chartHtml = `
                 <div class="chart-container">
                     <h5>${question.Question}</h5>
                     <canvas id="${chartId}"></canvas>
@@ -593,77 +432,192 @@
                     </div>
                 </div>
             `;
-        container.append(chartHtml);
+            container.append(chartHtml);
 
-        // Preparar datos para el gráfico
-        const labels = [];
-        const data = [];
-        const backgroundColors = [];
+            // Preparar datos para el gráfico
+            const labels = [];
+            const data = [];
+            const backgroundColors = [];
 
-        question.Answers.forEach(answer => {
-          if (answer.Count > 0) {
-            labels.push(answer.Label);
-            const percentage = answer.Percentage || ((answer.Count / total) * 100);
-            data.push(parseFloat(percentage.toFixed(1)));
-            backgroundColors.push(answer.Color);
-          }
-        });
+            question.Answers.forEach(answer => {
+                if (answer.Count > 0) {
+                    labels.push(answer.Label);
+                    // Usar Percentage si existe, si no calcularlo
+                    const percentage = answer.Percentage || ((answer.Count / total) * 100);
+                    data.push(parseFloat(percentage.toFixed(1)));
+                    backgroundColors.push(answer.Color || getDefaultColor(labels.length));
+                }
+            });
 
-        // Crear el gráfico
-        const ctx = document.getElementById(chartId);
-        if (ctx) {
-          new Chart(ctx, {
-            type: 'pie',
-            data: {
-              labels: labels,
-              datasets: [{
-                data: data,
-                backgroundColor: backgroundColors,
-                borderColor: '#ffffff',
-                borderWidth: 2,
-                hoverOffset: 8
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: {
-                  display: false // Ocultamos la leyenda del gráfico porque la tenemos abajo
-                },
-                tooltip: {
-                  callbacks: {
-                    label: function (context) {
-                      const label = context.label || '';
-                      const value = context.raw || 0;
-                      return `${label}: ${value}%`;
+            console.log(`Datos para gráfico ${chartId}:`, { labels, data, backgroundColors });
+
+            // Crear el gráfico
+            const ctx = document.getElementById(chartId);
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: data,
+                            backgroundColor: backgroundColors,
+                            borderColor: '#ffffff',
+                            borderWidth: 2,
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        const label = context.label || '';
+                                        const value = context.raw || 0;
+                                        return `${label}: ${value}%`;
+                                    }
+                                }
+                            }
+                        },
+                        layout: {
+                            padding: {
+                                top: 10,
+                                bottom: 10
+                            }
+                        }
                     }
-                  }
-                }
-              },
-              layout: {
-                padding: {
-                  top: 10,
-                  bottom: 10
-                }
-              }
-            }
-          });
+                });
 
-          // Crear leyenda personalizada
-          createLegend(legendId, question.Answers, total);
+                // Crear leyenda personalizada
+                createLegend(legendId, question.Answers, total);
+            }
         }
-      }
     });
 
     // Si no se generaron gráficos, mostrar mensaje
     if (container.children().length === 0) {
-      container.html('<div class="alert alert-warning">No se pudieron generar gráficos con los datos disponibles</div>');
+        container.html('<div class="alert alert-warning">No se pudieron generar gráficos con los datos disponibles</div>');
     }
-  }
+}
 
-    async function exportToPDF() {
-         const { jsPDF } = window.jspdf;
+// FUNCIÓN PARA CREAR LEYENDA
+function createLegend(legendId, answers, total) {
+    const legend = document.getElementById(legendId);
+    let legendHtml = '<div class="row">';
+
+    answers.forEach(answer => {
+        if (answer.Count > 0) {
+            const percentage = answer.Percentage || ((answer.Count / total) * 100).toFixed(1);
+            legendHtml += `
+                <div class="col-md-6 mb-2">
+                    <div class="d-flex align-items-center">
+                        <div class="color-box" style="background-color: ${answer.Color || getDefaultColor(0)};"></div>
+                        <span class="small">${answer.Label}: ${answer.Count} (${percentage}%)</span>
+                    </div>
+                </div>
+            `;
+        }
+    });
+
+    legendHtml += '</div>';
+    legend.innerHTML = legendHtml;
+}
+
+// FUNCIÓN PARA OBTENER COLORES POR DEFECTO
+function getDefaultColor(index) {
+    const colors = [
+        '#8BC34A', // Muy de Acuerdo - Verde
+        '#CDDC39', // De Acuerdo - Verde claro
+        '#FFC107', // En Desacuerdo - Amarillo
+        '#F44336', // Muy en Desacuerdo - Rojo
+        '#2196F3', // Azul
+        '#9C27B0', // Púrpura
+        '#FF9800', // Naranja
+        '#795548'  // Marrón
+    ];
+    return colors[index % colors.length];
+}
+
+// FUNCIÓN PARA EXPORTAR A EXCEL
+function exportToExcel() {
+    try {
+        // Obtener la tabla
+        const table = document.getElementById('table1');
+
+        // Crear un libro de Excel
+        const wb = XLSX.utils.book_new();
+
+        // Convertir la tabla a una hoja de trabajo
+        const ws = XLSX.utils.table_to_sheet(table, {raw: true});
+
+        // Ajustar el ancho de las columnas para mejor visualización
+        const colWidths = [];
+        const range = XLSX.utils.decode_range(ws['!ref']);
+
+        for (let C = range.s.c; C <= range.e.c; ++C) {
+            let maxWidth = 0;
+            for (let R = range.s.r; R <= range.e.r; ++R) {
+                const cell = XLSX.utils.encode_cell({r: R, c: C});
+                if (ws[cell] && ws[cell].v) {
+                    const cellValue = String(ws[cell].v);
+                    maxWidth = Math.max(maxWidth, cellValue.length);
+                }
+            }
+            // Ajustar el ancho mínimo y máximo
+            colWidths.push({wch: Math.min(Math.max(maxWidth + 2, 10), 50)});
+        }
+
+        ws['!cols'] = colWidths;
+
+        // Agregar la hoja al libro
+        XLSX.utils.book_append_sheet(wb, ws, "Resultados Encuestas");
+
+        // Generar nombre de archivo con fecha
+        const date = new Date().toISOString().split('T')[0];
+        const fileName = `Reporte_Encuestas_${date}.xlsx`;
+
+        // Descargar el archivo
+        XLSX.writeFile(wb, fileName);
+
+        // Mostrar mensaje de éxito
+        showAlert('¡Archivo Excel generado correctamente!', 'success');
+
+    } catch (error) {
+        console.error('Error al exportar a Excel:', error);
+        showAlert('Error al generar el archivo Excel: ' + error.message, 'danger');
+    }
+}
+
+// Función auxiliar para mostrar alertas
+function showAlert(message, type) {
+    // Crear alerta
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="close" data-dismiss="alert">
+            <span>&times;</span>
+        </button>
+    `;
+
+    // Insertar después de los botones de exportación
+    const exportButtons = document.querySelector('.export-buttons');
+    exportButtons.parentNode.insertBefore(alertDiv, exportButtons.nextSibling);
+
+    // Auto-eliminar después de 5 segundos
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.parentNode.removeChild(alertDiv);
+        }
+    }, 5000);
+}
+
+async function exportToPDF() {
+    const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
 
     const pageWidth = doc.internal.pageSize.getWidth();
@@ -684,140 +638,125 @@
     yPosition += 20;
 
     try {
-      // ===== CAPTURAR LA TABLA =====
-      doc.setFontSize(14);
-      doc.setFont(undefined, 'bold');
-      doc.text('RESULTADOS EN TABLA', margin, yPosition);
-      yPosition += 15;
+        // ===== CAPTURAR LA TABLA =====
+        doc.setFontSize(14);
+        doc.setFont(undefined, 'bold');
+        doc.text('RESULTADOS EN TABLA', margin, yPosition);
+        yPosition += 15;
 
-      // Primero asegurarnos de que la tabla sea visible y tenga buen tamaño
-      const tableElement = document.getElementById('table1');
-      const originalDisplay = tableElement.style.display;
-      const originalWidth = tableElement.style.width;
+        const tableElement = document.getElementById('table1');
+        const originalDisplay = tableElement.style.display;
+        const originalWidth = tableElement.style.width;
 
-      // Hacer la tabla visible y con ancho completo para la captura
-      tableElement.style.display = 'block';
-      tableElement.style.width = '100%';
+        tableElement.style.display = 'block';
+        tableElement.style.width = '100%';
 
-      // Capturar la tabla como imagen
-      const tableCanvas = await html2canvas(tableElement, {
-        scale: 0.7, // Escala menor para que quepa mejor
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        scrollX: 0,
-        scrollY: 0,
-        windowWidth: tableElement.scrollWidth,
-        windowHeight: tableElement.scrollHeight
-      });
+        const tableCanvas = await html2canvas(tableElement, {
+            scale: 0.7,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: tableElement.scrollWidth,
+            windowHeight: tableElement.scrollHeight
+        });
 
-      // Restaurar estilos originales
-      tableElement.style.display = originalDisplay;
-      tableElement.style.width = originalWidth;
+        tableElement.style.display = originalDisplay;
+        tableElement.style.width = originalWidth;
 
-      const tableImgData = tableCanvas.toDataURL('image/png');
-      const tableImgWidth = pageWidth - (margin * 2);
-      const tableImgHeight = (tableCanvas.height * tableImgWidth) / tableCanvas.width;
+        const tableImgData = tableCanvas.toDataURL('image/png');
+        const tableImgWidth = pageWidth - (margin * 2);
+        const tableImgHeight = (tableCanvas.height * tableImgWidth) / tableCanvas.width;
 
-      // Verificar si necesitamos nueva página para la tabla
-      if (yPosition + tableImgHeight > doc.internal.pageSize.getHeight() - margin) {
-        doc.addPage();
-        yPosition = margin;
-      }
+        if (yPosition + tableImgHeight > doc.internal.pageSize.getHeight() - margin) {
+            doc.addPage();
+            yPosition = margin;
+        }
 
-      doc.addImage(tableImgData, 'PNG', margin, yPosition, tableImgWidth, tableImgHeight);
-      yPosition += tableImgHeight + 20;
+        doc.addImage(tableImgData, 'PNG', margin, yPosition, tableImgWidth, tableImgHeight);
+        yPosition += tableImgHeight + 20;
 
     } catch (error) {
-      console.error('Error al capturar la tabla:', error);
-      doc.setFontSize(10);
-      doc.text('Error al capturar la tabla: ' + error.message, margin, yPosition);
-      yPosition += 10;
+        console.error('Error al capturar la tabla:', error);
+        doc.setFontSize(10);
+        doc.text('Error al capturar la tabla: ' + error.message, margin, yPosition);
+        yPosition += 10;
     }
 
     // ===== CAPTURAR GRÁFICOS =====
     const chartContainers = $('.chart-container');
 
     if (chartContainers.length > 0) {
-      // Título de sección de gráficos
-      if (yPosition > doc.internal.pageSize.getHeight() - 100) {
-        doc.addPage();
-        yPosition = margin;
-      }
-
-      doc.setFontSize(14);
-      doc.setFont(undefined, 'bold');
-      doc.text('RESULTADOS EN GRÁFICOS', margin, yPosition);
-      yPosition += 15;
-
-      // Capturar cada gráfico individualmente
-      for (let i = 0; i < chartContainers.length; i++) {
-        const container = chartContainers[i];
-
-        // Verificar si necesitamos nueva página
-        if (yPosition > doc.internal.pageSize.getHeight() - 150) {
-          doc.addPage();
-          yPosition = margin;
-        }
-
-        const question = $(container).find('h5').text();
-
-        // Agregar pregunta
-        doc.setFontSize(11);
-        doc.setFont(undefined, 'bold');
-        const splitQuestion = doc.splitTextToSize(question, pageWidth - (margin * 2));
-        doc.text(splitQuestion, margin, yPosition);
-        yPosition += (splitQuestion.length * 5) + 5;
-
-        try {
-          // Capturar el canvas del gráfico
-          const canvas = $(container).find('canvas')[0];
-          const canvasImage = await html2canvas(canvas, {
-            scale: 1.5,
-            useCORS: true,
-            backgroundColor: '#ffffff'
-          });
-
-          const imgData = canvasImage.toDataURL('image/png');
-          const imgWidth = pageWidth - (margin * 2);
-          const imgHeight = (canvasImage.height * imgWidth) / canvasImage.width;
-
-          // Verificar si el gráfico cabe en la página actual
-          if (yPosition + imgHeight > doc.internal.pageSize.getHeight() - margin) {
+        if (yPosition > doc.internal.pageSize.getHeight() - 100) {
             doc.addPage();
             yPosition = margin;
-            // Re-agregar la pregunta en la nueva página
+        }
+
+        doc.setFontSize(14);
+        doc.setFont(undefined, 'bold');
+        doc.text('RESULTADOS EN GRÁFICOS', margin, yPosition);
+        yPosition += 15;
+
+        for (let i = 0; i < chartContainers.length; i++) {
+            const container = chartContainers[i];
+
+            if (yPosition > doc.internal.pageSize.getHeight() - 150) {
+                doc.addPage();
+                yPosition = margin;
+            }
+
+            const question = $(container).find('h5').text();
+
+            doc.setFontSize(11);
+            doc.setFont(undefined, 'bold');
+            const splitQuestion = doc.splitTextToSize(question, pageWidth - (margin * 2));
             doc.text(splitQuestion, margin, yPosition);
             yPosition += (splitQuestion.length * 5) + 5;
-          }
 
-          doc.addImage(imgData, 'PNG', margin, yPosition, imgWidth, imgHeight);
-          yPosition += imgHeight + 15;
+            try {
+                const canvas = $(container).find('canvas')[0];
+                const canvasImage = await html2canvas(canvas, {
+                    scale: 1.5,
+                    useCORS: true,
+                    backgroundColor: '#ffffff'
+                });
 
-        } catch (error) {
-          console.error('Error al capturar el gráfico:', error);
-          doc.setFontSize(10);
-          doc.text('Error al generar gráfico: ' + error.message, margin, yPosition);
-          yPosition += 10;
+                const imgData = canvasImage.toDataURL('image/png');
+                const imgWidth = pageWidth - (margin * 2);
+                const imgHeight = (canvasImage.height * imgWidth) / canvasImage.width;
+
+                if (yPosition + imgHeight > doc.internal.pageSize.getHeight() - margin) {
+                    doc.addPage();
+                    yPosition = margin;
+                    doc.text(splitQuestion, margin, yPosition);
+                    yPosition += (splitQuestion.length * 5) + 5;
+                }
+
+                doc.addImage(imgData, 'PNG', margin, yPosition, imgWidth, imgHeight);
+                yPosition += imgHeight + 15;
+
+            } catch (error) {
+                console.error('Error al capturar el gráfico:', error);
+                doc.setFontSize(10);
+                doc.text('Error al generar gráfico: ' + error.message, margin, yPosition);
+                yPosition += 10;
+            }
         }
-      }
     } else {
-      // Mensaje si no hay gráficos
-      if (yPosition > doc.internal.pageSize.getHeight() - 50) {
-        doc.addPage();
-        yPosition = margin;
-      }
+        if (yPosition > doc.internal.pageSize.getHeight() - 50) {
+            doc.addPage();
+            yPosition = margin;
+        }
 
-      doc.setFontSize(11);
-      doc.text('No hay gráficos disponibles para mostrar', margin, yPosition);
-      yPosition += 10;
+        doc.setFontSize(11);
+        doc.text('No hay gráficos disponibles para mostrar', margin, yPosition);
+        yPosition += 10;
     }
 
-    // Guardar el PDF
     doc.save(`reporte-completo-${date.replace(/\//g, '-')}.pdf`);
-  }
+}
 
-    function printReport() {
-    // Crear contenido optimizado para impresión
+function printReport() {
     const printContent = `
         <!DOCTYPE html>
         <html>
@@ -828,7 +767,6 @@
                     page {
                         size: A4 landscape;
                         margin: 1.5cm;
-                        marks: crop cross;
                     }
 
                     body {
@@ -966,19 +904,16 @@
         </html>
     `;
 
-    // Abrir ventana de impresión
     const printWindow = window.open('', '_blank');
     printWindow.document.write(printContent);
     printWindow.document.close();
 
-    // Esperar a que se cargue el contenido y luego imprimir
     printWindow.onload = function() {
         printWindow.focus();
         printWindow.print();
-        // Cerrar ventana después de imprimir
         printWindow.onafterprint = function() {
             printWindow.close();
         };
     };
-    }
-</script></script>
+}
+</script>

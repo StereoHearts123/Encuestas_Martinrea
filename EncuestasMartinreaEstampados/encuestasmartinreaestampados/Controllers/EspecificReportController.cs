@@ -15,11 +15,10 @@ namespace EncuestasMartinreaEstampados.Controllers
   public class EspecificReportController : Controller
   {
     // GET: EspecificReport
-
     private List<items> emp;
+
     public ActionResult ReporteEspecifico()
     {
-
       return View();
     }
 
@@ -56,35 +55,24 @@ namespace EncuestasMartinreaEstampados.Controllers
                 foreach (DataRow rowRe in GetValorReporte.Tables[0].Rows)
                 {
                   string Pregunta = rowRe["Pregunta"].ToString();
-                  string Positivo = rowRe["Positivo"].ToString().Replace("%", "");
+
                   string MuyDeAcuerdo = rowRe["MuyDeAcuerdo"].ToString().Replace("%", "");
                   string DeAcuerdo = rowRe["DeAcuerdo"].ToString().Replace("%", "");
                   string EnDesacuerdo = rowRe["EnDesacuerdo"].ToString().Replace("%", "");
                   string MuyEnDesacuerdo = rowRe["MuyEnDesacuerdo"].ToString().Replace("%", "");
 
-                  // Agregar a la tabla
+                  // Agregar a la tabla - SOLO LAS 4 CATEGORÍAS
                   emp.Add(new items()
                   {
                     Pregunta = Pregunta,
-                    Positivo = Positivo + "%",
                     MuyDeAcuerdo = MuyDeAcuerdo + "%",
                     DeAcuerdo = DeAcuerdo + "%",
                     EnDesacuerdo = EnDesacuerdo + "%",
                     MuyEnDesacuerdo = MuyEnDesacuerdo + "%",
                   });
 
-                  // MEJORA: Usar decimal para manejar porcentajes con precisión
                   // Agregar datos para gráficos - convertir porcentajes a números decimales
-                  if (!string.IsNullOrEmpty(Positivo) && decimal.TryParse(Positivo, out decimal positivoValue) && positivoValue > 0)
-                  {
-                    chartQuestion.Answers.Add(new SurveyAnswer
-                    {
-                      Label = "Positivo",
-                      Count = positivoValue, // Cambiar a decimal si es necesario
-                      Percentage = positivoValue, // Agregar propiedad para porcentaje
-                      Color = "#4CAF50"
-                    });
-                  }
+
                   if (!string.IsNullOrEmpty(MuyDeAcuerdo) && decimal.TryParse(MuyDeAcuerdo, out decimal muyDeAcuerdoValue) && muyDeAcuerdoValue > 0)
                   {
                     chartQuestion.Answers.Add(new SurveyAnswer
@@ -126,7 +114,7 @@ namespace EncuestasMartinreaEstampados.Controllers
                     });
                   }
 
-                  // MEJORA: Verificar que los porcentajes sumen aproximadamente 100%
+                  // Verificar que los porcentajes sumen aproximadamente 100%
                   var totalPercentage = chartQuestion.Answers.Sum(a => a.Percentage);
                   if (Math.Abs(totalPercentage - 100) > 1) // Permitir pequeñas diferencias por redondeo
                   {
@@ -192,7 +180,8 @@ namespace EncuestasMartinreaEstampados.Controllers
           message = "Error al cargar los datos: " + ex.Message
         }, JsonRequestBehavior.AllowGet);
       }
-    } 
+    }
+
     private List<SurveyQuestion> GetSurveyDataFromDatabase(string departmentId)
     {
       var questions = new List<SurveyQuestion>();
@@ -253,30 +242,35 @@ namespace EncuestasMartinreaEstampados.Controllers
 
       return questions;
     }
+
     private string GetColorForAnswer(string answer)
     {
       // Mapeo de colores basado en el tipo de respuesta
       var colorMap = new Dictionary<string, string>
-    {
-        { "Excelente", "#4CAF50" },
-        { "Muy Bueno", "#8BC34A" },
-        { "Bueno", "#CDDC39" },
-        { "Regular", "#FFC107" },
-        { "Malo", "#FF9800" },
-        { "Muy Malo", "#F44336" },
-        { "Sí", "#4CAF50" },
-        { "No", "#F44336" },
-        { "A veces", "#FFC107" },
-        { "Siempre", "#4CAF50" },
-        { "Casi siempre", "#8BC34A" },
-        { "Ocasionalmente", "#FFC107" },
-        { "Nunca", "#F44336" },
-        { "Totalmente de acuerdo", "#4CAF50" },
-        { "De acuerdo", "#8BC34A" },
-        { "Neutral", "#FFC107" },
-        { "En desacuerdo", "#FF9800" },
-        { "Totalmente en desacuerdo", "#F44336" }
-    };
+            {
+                { "Excelente", "#4CAF50" },
+                { "Muy Bueno", "#8BC34A" },
+                { "Bueno", "#CDDC39" },
+                { "Regular", "#FFC107" },
+                { "Malo", "#FF9800" },
+                { "Muy Malo", "#F44336" },
+                { "Sí", "#4CAF50" },
+                { "No", "#F44336" },
+                { "A veces", "#FFC107" },
+                { "Siempre", "#4CAF50" },
+                { "Casi siempre", "#8BC34A" },
+                { "Ocasionalmente", "#FFC107" },
+                { "Nunca", "#F44336" },
+                { "Totalmente de acuerdo", "#4CAF50" },
+                { "De acuerdo", "#8BC34A" },
+                { "Neutral", "#FFC107" },
+                { "En desacuerdo", "#FF9800" },
+                { "Totalmente en desacuerdo", "#F44336" },
+                { "Muy de Acuerdo", "#8BC34A" },
+                { "De Acuerdo", "#CDDC39" },
+                { "En Desacuerdo", "#FFC107" },
+                { "Muy en Desacuerdo", "#F44336" }
+            };
 
       // Buscar coincidencia exacta primero
       if (colorMap.ContainsKey(answer))
@@ -291,9 +285,9 @@ namespace EncuestasMartinreaEstampados.Controllers
 
       // Colores por defecto para respuestas no mapeadas
       string[] defaultColors = {
-        "#4CAF50", "#2196F3", "#FFC107", "#FF9800", "#F44336",
-        "#9C27B0", "#673AB7", "#3F51B5", "#009688", "#795548"
-    };
+                "#4CAF50", "#2196F3", "#FFC107", "#FF9800", "#F44336",
+                "#9C27B0", "#673AB7", "#3F51B5", "#009688", "#795548"
+            };
 
       // Generar color basado en el hash de la respuesta para consistencia
       int hash = Math.Abs(answer.GetHashCode());
@@ -301,5 +295,3 @@ namespace EncuestasMartinreaEstampados.Controllers
     }
   }
 }
-
-

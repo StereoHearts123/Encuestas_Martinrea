@@ -333,7 +333,6 @@ namespace EncuestasMartinreaEstampados.Class
       return ds;
     }
 
-
     public static DataSet GetAnswersForQuestion(string questionId, string departmentId)
     {
       DataSet ds = new DataSet();
@@ -357,7 +356,123 @@ namespace EncuestasMartinreaEstampados.Class
       }
       return ds;
     }
-  }
 
+    // MÉTODO NUEVO AGREGADO - Borrar todas las preguntas
+    public static bool BorrarTodasLasPreguntas()
+    {
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
+
+      using (SqlConnection conn = new SqlConnection(connectionString))
+      {
+        try
+        {
+          conn.Open();
+
+          // Intentar TRUNCATE TABLE primero (más eficiente)
+          string truncateQuery = "TRUNCATE TABLE Preguntas";
+
+          using (SqlCommand command = new SqlCommand(truncateQuery, conn))
+          {
+            command.ExecuteNonQuery();
+          }
+
+          System.Diagnostics.Debug.WriteLine("Todas las preguntas han sido borradas exitosamente usando TRUNCATE TABLE");
+          return true;
+        }
+        catch (SqlException sqlEx)
+        {
+          // Si TRUNCATE falla por claves foráneas, intentar con DELETE
+          if (sqlEx.Message.Contains("FOREIGN KEY"))
+          {
+            try
+            {
+              string deleteQuery = "DELETE FROM Preguntas";
+
+              using (SqlCommand command = new SqlCommand(deleteQuery, conn))
+              {
+                command.ExecuteNonQuery();
+              }
+
+              System.Diagnostics.Debug.WriteLine("Todas las preguntas han sido borradas exitosamente usando DELETE");
+              return true;
+            }
+            catch (Exception ex)
+            {
+              System.Diagnostics.Debug.WriteLine($"Error al borrar preguntas con DELETE: {ex.Message}");
+              return false;
+            }
+          }
+          else
+          {
+            System.Diagnostics.Debug.WriteLine($"Error al borrar preguntas con TRUNCATE: {sqlEx.Message}");
+            return false;
+          }
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error general al borrar preguntas: {ex.Message}");
+          return false;
+        }
+      }
+    }
+
+    // Método para obtener departamentos asignados a una encuesta
+    public static DataSet GetDepartamentosAsignados(string nombreEncuesta)
+    {
+      DataSet ds = new DataSet();
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
+
+      using (SqlConnection conn = new SqlConnection(connectionString))
+      {
+        try
+        {
+          // Query CORREGIDO - usando la columna "Nombre" en lugar de "NombreEncuesta"
+          string query = @"SELECT DISTINCT Id_Dpto 
+                           FROM Preguntas 
+                           WHERE Nombre = @NombreEncuesta";
+
+          SqlParameter[] parameters = new SqlParameter[1];
+          parameters[0] = new SqlParameter("@NombreEncuesta", nombreEncuesta);
+
+          ds = SqlHelper.ExecuteDataset(conn, CommandType.Text, query, parameters);
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en GetDepartamentosAsignados: {ex.Message}");
+          throw;
+        }
+      }
+      return ds;
+    }
+
+    // Método para desasignar departamentos
+    public static bool DesasignarDepartamento(string nombreEncuesta, int idDepartamento)
+    {
+      string connectionString = ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString;
+
+      using (SqlConnection conn = new SqlConnection(connectionString))
+      {
+        try
+        {
+          // Query CORREGIDO - usando la columna "Nombre"
+          string query = @"DELETE FROM Preguntas 
+                           WHERE Nombre = @NombreEncuesta 
+                           AND Id_Dpto = @IdDepartamento";
+
+          SqlParameter[] parameters = new SqlParameter[2];
+          parameters[0] = new SqlParameter("@NombreEncuesta", nombreEncuesta);
+          parameters[1] = new SqlParameter("@IdDepartamento", idDepartamento);
+
+          SqlHelper.ExecuteNonQuery(conn, CommandType.Text, query, parameters);
+          return true;
+        }
+        catch (Exception ex)
+        {
+          System.Diagnostics.Debug.WriteLine($"Error en DesasignarDepartamento: {ex.Message}");
+          return false;
+        }
+      }
+    }
   }
+}
 
