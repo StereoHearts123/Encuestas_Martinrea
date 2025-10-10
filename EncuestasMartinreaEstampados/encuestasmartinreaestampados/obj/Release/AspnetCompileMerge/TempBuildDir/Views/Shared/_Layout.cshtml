@@ -1,0 +1,99 @@
+
+@{
+
+  if (Session["NameUser"] == null)
+  {
+    Response.Redirect("~/Login/Authentication.cshtml");
+  }
+  Layout = null;
+}
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@ViewData["Title"] -ENCUESTAS MARTINREA ESTAMPADOS</title>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+  <!-- Add local styles, mostly for plugins css file -->
+  @if (IsSectionDefined("Styles"))
+  {@RenderSection("Styles", required: false)}
+
+  <environment names="Development">
+    <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.css" )" />
+    <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.css" )" />
+    <link rel="stylesheet" href="@Url.Content("~/css/animate.css" )" />
+    <link rel="stylesheet" href="@Url.Content("~/css/style.css")" />
+  </environment>
+  <environment names="Staging,Production">
+    <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/css/animate.css" )" />
+    <link rel="stylesheet" href="@Url.Content("~/css/style.css" )" (asp-append-version="true" )" />
+  </environment>
+
+
+</head>
+<body class="top-navigation">
+
+  <!-- Skin configuration box -->
+  <!-- <partial name="_SkinConfig" /> -->
+  <!-- Wrapper-->
+  <div id="wrapper">
+
+    <!-- Navigation -->
+    <!-- Page wraper -->
+    <div id="page-wrapper" class="gray-bg @ViewBag.SpecialClass">
+
+     
+        @Html.Partial("~/Views/Shared/_TopNavbar2.cshtml")
+     
+      <!-- Top Navbar -->
+      <!-- Main view  -->
+      @RenderBody()
+
+      <!-- Footer -->
+
+      @Html.Partial("~/Views/Shared/_Footer.cshtml")
+
+    </div>
+    <!-- End page wrapper-->
+    <!-- Right Sidebar -->
+
+
+  </div>
+  <!-- End wrapper-->
+
+  @RenderSection("toast", required: false)
+
+  <environment names="Development">
+    <script src="@Url.Content("~/lib/jquery/dist/jquery.js")"></script>
+    <script src="@Url.Content("~/lib/Popper/popper.min.js")"></script>
+    <script src="@Url.Content("~/lib/bootstrap/dist/js/bootstrap.js")"></script>
+    <script src="@Url.Content("~/lib/metisMenu/dist/jquery.metisMenu.js")"></script>
+    <script src="@Url.Content("~/lib/slimScroll/jquery.slimscroll.js")"></script>
+    <script src="@Url.Content("~/lib/pace/pace.js")"></script>
+    <script src="@Url.Content("~/js/script.js")" (asp-append-version="true" )"></script>
+
+    <!-- Only for demo purpose -->
+    <script src="@Url.Content("~/js/skin.config.js")"></script>
+  </environment>
+  <environment names="Staging,Production">
+    <script src="@Url.Content("~/lib/jquery/dist/jquery.min.js")"></script>
+    <script src="@Url.Content("~/lib/Popper/popper.min.js")"></script>
+    <script src="@Url.Content("~/lib/bootstrap/dist/js/bootstrap.min.js")"></script>
+    <script src="@Url.Content("~/lib/metisMenu/dist/jquery.metisMenu.js")"></script>
+    <script src="@Url.Content("~/lib/pace/pace.min.js")"></script>
+    <script src="@Url.Content("~/lib/slimScroll/jquery.slimscroll.min.js")"></script>
+    <script src="@Url.Content("~/js/script.js" )" (asp-append-version="true" )"></script>
+  </environment>
+
+  @RenderSection("scripts", required: false)
+  @RenderSection("JavaScript", required: false)
+</body>
+</html>
+
+

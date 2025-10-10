@@ -1,0 +1,153 @@
+
+@{
+    string parametro = Server.UrlEncode(Request.QueryString["Error"]);
+    string Error = parametro;
+
+    if (Error =="1" )
+    {
+      Response.Write("<script>alert('ERROR , LA ENCUESTA YA FUE CONTESTADA!')</script>");
+    }
+    string parametroOK = Server.UrlEncode(Request.QueryString["Exito"]);
+    string Exito = parametroOK;
+
+    if (Exito == "2")
+    {
+      Response.Write("<script>alert('FELICIDADES  , ENCUESTA REALIZADA CON EXITO :) !')</script>");
+    }
+}
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <environment names="Development">
+    <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.css" )" />
+    <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.css" )" />
+    <link rel="stylesheet" href="@Url.Content("~/css/animate.css" )" />
+    <link rel="stylesheet" href="@Url.Content("~/css/style.css")" />
+  </environment>
+  <environment names="Staging,Production">
+    <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/css/animate.css" )" />
+    <link rel="stylesheet" href="@Url.Content("~/css/style.css" )" (asp-append-version="true" )" />
+  </environment>
+  <environment names="Development,Staging,Productio">
+    <link rel="stylesheet" href="@Url.Content("~/lib/sweetalert/dist/sweetalert.css")" />
+  </environment>
+
+  
+
+  <environment names="Development">
+    <script src="@Url.Content("~/lib/sweetalert/dist/sweetalert-dev.js")"></script>
+  </environment>
+  <environment names="Staging,Production">
+    <script src="@Url.Content("~/lib/sweetalert/dist/sweetalert.min.js")"></script>
+  </environment>
+
+
+</head>
+<body>
+  
+  <script language="JavaScript" type="text/javascript">
+    swal({
+      title: "BIENVENIDO !",
+      text: "INICIO DE SESION ANONIMA Y SEGURA :)",
+      type: "success"
+    });
+  </script>
+
+
+  <div></div>
+  <br />
+  <br />
+  <br />
+  <br />
+  <div></div>
+  <div>
+
+
+
+
+    <center>
+      <img src="~/images/Encuesta.png" class="col-lg-8" />
+    </center>
+
+
+  </div>
+
+</body>
+</html>
+<environment names="Development">
+  <script src="@Url.Content("~/lib/jquery/dist/jquery.js")"></script>
+  <script src="@Url.Content("~/lib/Popper/popper.min.js")"></script>
+  <script src="@Url.Content("~/lib/bootstrap/dist/js/bootstrap.js")"></script>
+  <script src="@Url.Content("~/lib/metisMenu/dist/jquery.metisMenu.js")"></script>
+  <script src="@Url.Content("~/lib/slimScroll/jquery.slimscroll.js")"></script>
+  <script src="@Url.Content("~/lib/pace/pace.js")"></script>
+  <script src="@Url.Content("~/js/script.js")" (asp-append-version="true" )"></script>
+
+  <!-- Only for demo purpose -->
+  <script src="@Url.Content("~/js/skin.config.js")"></script>
+</environment>
+
+
+
+
+<script type="text/javascript">
+  $(document).ready(function () {
+
+    $('.demo1').click(function () {
+      swal({
+        title: "AVISO DE PRIVACIDAD",
+        text: "En Martinrea Estampados  La protección de datos es una cuestión de confianza y tu privacidad, es importante para nosotros tener la información de nuestros colaboradores totalmente protegida. Por lo tanto, su navegación en este sitio web es totalmente ANÓNIMA Y SEGURA."
+      });
+    });
+
+    $('.demo2').click(function () {
+      swal({
+        title: "Good job!",
+        text: "You clicked the button!",
+        type: "success"
+      });
+    });
+
+    $('.demo3').click(function () {
+      swal({
+        title: "Are you sure?",
+        text: "You will not be able to recover this imaginary file!",
+        type: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#DD6B55",
+        confirmButtonText: "Yes, delete it!",
+        closeOnConfirm: false
+      }, function () {
+        swal("Deleted!", "Your imaginary file has been deleted.", "success");
+      });
+    });
+
+    $('.demo4').click(function () {
+      swal({
+        title: "Are you sure?",
+        text: "Your will not be able to recover this imaginary file!",
+        type: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#DD6B55",
+        confirmButtonText: "Yes, delete it!",
+        cancelButtonText: "No, cancel plx!",
+        closeOnConfirm: false,
+        closeOnCancel: false
+      },
+        function (isConfirm) {
+          if (isConfirm) {
+            swal("Deleted!", "Your imaginary file has been deleted.", "success");
+          } else {
+            swal("Cancelled", "Your imaginary file is safe :)", "error");
+          }
+        });
+    });
+
+  });
+</script>
+

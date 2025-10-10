@@ -3880,7 +3880,6 @@
     <Content Include="Content\bootstrap-grid.rtl.css.map" />
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
-    <Content Include="App_Data\Users.json" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -3906,6 +3905,8 @@
     <Content Include="Scripts\jquery-3.7.1.slim.min.map" />
     <Content Include="Scripts\jquery-3.7.1.min.map" />
     <None Include="Scripts\jquery.validate-vsdoc.js" />
+    <Content Include="Scripts\jquery.peity.js" />
+    <Content Include="Scripts\jquery.peity.min.js" />
     <Content Include="Scripts\jquery.validate.js" />
     <Content Include="Scripts\jquery.validate.min.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
@@ -3948,6 +3949,7 @@
     <Compile Include="Class\GetInfoEncuestaHelpers.cs" />
     <Compile Include="Class\GetInfoPassword.cs" />
     <Compile Include="Class\WriteDatas.cs" />
+    <Compile Include="Controllers\AdminController.cs" />
     <Compile Include="Controllers\AsignarDepartamentoController.cs" />
     <Compile Include="Controllers\CopieEncuestaController.cs" />
     <Compile Include="Controllers\DashboardController.cs" />
@@ -4877,8 +4879,6 @@
     <Content Include="lib\peity\README.markdown" />
     <Content Include="lib\peity\test\bin\screenshot" />
     <Content Include="lib\peity\test\charts.json" />
-    <Content Include="lib\peity\test\comparisons\.gitkeep" />
-    <Content Include="lib\peity\test\images\.gitkeep" />
     <Content Include="lib\peity\test\views\chart.ejs" />
     <Content Include="lib\peity\test\views\index.ejs" />
     <Content Include="lib\peity\test\views\show.ejs" />
@@ -4987,6 +4987,9 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="App_Data\" />
+    <Folder Include="lib\peity\test\comparisons\" />
+    <Folder Include="lib\peity\test\images\" />
     <Folder Include="Views\Consulta\" />
     <Folder Include="Views\CopieEncuesta\" />
     <Folder Include="Views\DatesInsert\" />

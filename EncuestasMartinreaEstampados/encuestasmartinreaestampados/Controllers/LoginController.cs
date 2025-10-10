@@ -45,50 +45,19 @@ namespace EncuestasMartinreaEstampados.Controllers
               return View(model);
             }
 
-            model.Password = row["CB_CODIGO"].ToString();
+            string numeroEmpleado = row["CB_CODIGO"].ToString();
+            string nombreUsuario = row["NOMBRE"].ToString();
+            bool esAdmin = row["ES_ADMIN"] != DBNull.Value && Convert.ToInt32(row["ES_ADMIN"]) == 1;
 
-            // Obtener información del departamento y nombre desde Log_Status
-            string departamento = "";
-            string idDepartamento = "";
-            string nombreDepartamento = "";
-            string nombreEmpleado = "";
+            // Obtener información adicional del usuario desde Usuarios
+            var userInfo = GetUserAdditionalInfo(numeroEmpleado, esAdmin);
 
-            DataSet GetUserDepto = GetUserDepartmentInfo(model.Password);
-            if (GetUserDepto != null && GetUserDepto.Tables.Count > 0 && GetUserDepto.Tables[0].Rows.Count > 0)
-            {
-              DataRow deptoRow = GetUserDepto.Tables[0].Rows[0];
-              idDepartamento = deptoRow["Id_Dpto"].ToString();
-              nombreDepartamento = deptoRow["Departamento"].ToString();
-
-              // OBTENER EL NOMBRE DESDE LOG_STATUS
-              if (deptoRow["NombreEmpleado"] != DBNull.Value)
-              {
-                nombreEmpleado = deptoRow["NombreEmpleado"].ToString();
-              }
-              else
-              {
-                // Si no hay nombre en Log_Status, usar el de la tabla de usuarios
-                nombreEmpleado = row["NOMBRE"].ToString();
-              }
-            }
-            else
-            {
-              // Si no encuentra en Log_Status, usar el nombre de la tabla de usuarios
-              nombreEmpleado = row["NOMBRE"].ToString();
-            }
-
-            // Guardar en sesión - USAR EL NOMBRE DE LOG_STATUS
-            Session["NameUser"] = nombreEmpleado;  // Este es el nombre completo
-            Session["PswUser"] = model.Password;
-            Session["UserDepartamento"] = nombreDepartamento;
-            Session["UserDepartamentoId"] = idDepartamento;
-
-            // Verificar si es admin
-            bool esAdmin = false;
-            if (row["ES_ADMIN"] != DBNull.Value)
-            {
-              esAdmin = Convert.ToInt32(row["ES_ADMIN"]) == 1;
-            }
+            // Guardar en sesión
+            Session["NameUser"] = userInfo.NombreCompleto ?? nombreUsuario;
+            Session["PswUser"] = numeroEmpleado;
+            Session["UserDepartamento"] = userInfo.Departamento;
+            Session["UserDepartamentoId"] = userInfo.DepartamentoId;
+            Session["EsAdmin"] = esAdmin;
 
             if (esAdmin)
             {
@@ -117,9 +86,16 @@ namespace EncuestasMartinreaEstampados.Controllers
       return View(model);
     }
 
-    // Nuevo método para obtener información del departamento del usuario
-    private DataSet GetUserDepartmentInfo(string numeroEmpleado)
+    // Método para obtener información adicional del usuario
+    private (string NombreCompleto, string Departamento, string DepartamentoId)
+        GetUserAdditionalInfo(string numeroEmpleado, bool esAdmin)
     {
+      if (esAdmin)
+      {
+        // Para admin, usar valores por defecto
+        return ("Administrador", "Administración", "0");
+      }
+
       DataSet ds = new DataSet();
       string connectionString = ConfigurationManager.ConnectionStrings["ConexionUser"].ConnectionString;
 
@@ -129,15 +105,30 @@ namespace EncuestasMartinreaEstampados.Controllers
         {
           SqlParameter[] parameters = new SqlParameter[1];
           parameters[0] = new SqlParameter("@NumEmpleado", numeroEmpleado);
+
           ds = SqlHelper.ExecuteDataset(conn, "SP_GetUserDepartment", parameters);
+
+          if (ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+          {
+            DataRow row = ds.Tables[0].Rows[0];
+            string nombre = row["NombreEmpleado"] != DBNull.Value ?
+                row["NombreEmpleado"].ToString() : null;
+            string depto = row["Departamento"] != DBNull.Value ?
+                row["Departamento"].ToString() : "Sin Departamento";
+            string deptoId = row["Id_Dpto"] != DBNull.Value ?
+                row["Id_Dpto"].ToString() : "0";
+
+            return (nombre, depto, deptoId);
+          }
         }
         catch (Exception ex)
         {
-          System.Diagnostics.Debug.WriteLine($"Error en GetUserDepartmentInfo: {ex.Message}");
-          throw;
+          System.Diagnostics.Debug.WriteLine($"Error en GetUserAdditionalInfo: {ex.Message}");
+          // En caso de error, retornar valores por defecto
         }
       }
-      return ds;
+
+      return (null, "Sin Departamento", "0");
     }
 
     public ActionResult LogOff()

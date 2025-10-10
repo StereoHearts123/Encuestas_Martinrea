@@ -1,0 +1,216 @@
+@model IEnumerable<EncuestasMartinreaEstampados.Models.PreguntaEncuestas>
+@using System;
+@using System.Collections.Generic;
+@using System.Data;
+@using System.Linq;
+@using System.Web;
+@using System.Web.Mvc;
+@using System.Web.Security;
+@using EncuestasMartinreaEstampados.Class;
+
+@if (TempData["Success"] != null)
+{
+  <div class="alert alert-success alert-dismissable">
+    <button aria-hidden="true" data-dismiss="alert" class="close" type="button">×</button>
+    @TempData["Success"].ToString();
+  </div>
+}
+
+@if (TempData["Error"] != null)
+{
+  <div class="alert alert-danger alert-dismissable">
+    <button aria-hidden="true" data-dismiss="alert" class="close" type="button">×</button>
+    @TempData["Error"].ToString();
+  </div>
+}
+
+<environment names="Development">
+  <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/css/animate.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/css/style.css")" />
+</environment>
+<environment names="Staging,Production">
+  <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.min.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.min.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/css/animate.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/css/style.css")" (asp-append-version="true" )" />
+</environment>
+<environment names="Development,Staging,Productio">
+  <link rel="stylesheet" href="@Url.Content("~/lib/sweetalert/dist/sweetalert.css")" />
+</environment>
+
+<div class="ibox float-e-margins">
+  <div class="ibox-content">
+    <div class="col-sm-12">
+      <div class="btn-group">
+        @{
+          try
+          {
+            DataSet GetDpto = null;
+            GetDpto = GetInfoEncuesta.GetNombreEncuesta();
+
+            if (GetDpto != null)
+            {
+              if (GetDpto.Tables.Count > 0)
+              {
+                if (GetDpto.Tables[0].Rows.Count > 0)
+                {
+                  <button data-toggle="dropdown" class="btn btn-primary dropdown-toggle">SELECCIONAR ENCUESTA</button>
+                  <ul class="dropdown-menu">
+                    @foreach (DataRow row in GetDpto.Tables[0].Rows)
+                    {
+                      string nombre = row["NombreEncuesta"].ToString();
+                      <li><a class="dropdown-item" href='@Url.Action("AsignarTabla", "AsignarDepartamento", new { NombreEncuesta = nombre })'>@nombre</a></li>
+                    }
+                  </ul>
+                }
+              }
+            }
+            else
+            {
+              ViewBag.Message = "Recurso No Disponible";
+            }
+          }
+          catch (Exception ex)
+          {
+            //lst_destino.Visible = false;
+            //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "ImprimirEtiquetaM.cmb.NumerosdeParte-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
+          }
+        }
+      </div>
+
+      <!-- Botón para borrar todas las preguntas -->
+      <div class="btn-group" style="margin-left: 10px;">
+        <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#confirmDeleteModal">
+          <i class="fa fa-trash"></i> QUITAR ENCUESTAS DE TODOS LOS DEPARTAMENTOS
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de confirmación para borrar preguntas -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" role="dialog" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmar Eliminación</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-warning">
+          <strong>¡Advertencia!</strong><br />
+          ¿Está seguro que desea borrar TODAS las preguntas de la tabla?<br />
+          <strong>Esta acción no se puede deshacer</strong> y hará que las preguntas asignadas a los departamentos desaparezcan.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        @using (Html.BeginForm("BorrarTodasLasPreguntas", "AsignarDepartamento", FormMethod.Post, new { id = "deleteForm" }))
+        {
+          @Html.AntiForgeryToken()
+          <button type="submit" class="btn btn-danger">Sí, Borrar Todas las Preguntas</button>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<environment names="Development">
+  <script src="~/lib/jquery/dist/jquery.js"></script>
+  <script src="~/lib/Popper/popper.min.js"></script>
+  <script src="~/lib/bootstrap/dist/js/bootstrap.js"></script>
+  <script src="~/lib/metisMenu/dist/jquery.metisMenu.js"></script>
+  <script src="~/lib/slimScroll/jquery.slimscroll.js"></script>
+  <script src="~/lib/pace/pace.js"></script>
+  <script src="~/lib/wow/wow.min.js"></script>
+  <script src="~/js/script.js" asp-append-version="true"></script>
+</environment>
+
+<script>
+  $(document).ready(function () {
+    $('body').scrollspy({
+      target: '.navbar-fixed-top',
+      offset: 80
+    });
+
+    // Page scrolling feature
+    $('a.page-scroll').bind('click', function (event) {
+      var link = $(this);
+      $('html, body').stop().animate({
+        scrollTop: $(link.attr('href')).offset().top - 50
+      }, 500);
+      event.preventDefault();
+      $('#navbar').collapse('hide');
+    });
+
+    // Confirmación adicional para el borrado
+    $('#deleteForm').on('submit', function (e) {
+      var confirmed = confirm('¿ESTÁ ABSOLUTAMENTE SEGURO? Esta acción eliminará permanentemente todas las preguntas.');
+      if (!confirmed) {
+        e.preventDefault();
+        $('#confirmDeleteModal').modal('hide');
+      }
+    });
+  });
+
+  var cbpAnimatedHeader = (function () {
+    var docElem = document.documentElement,
+      header = document.querySelector('.navbar-default'),
+      didScroll = false,
+      changeHeaderOn = 200;
+    function init() {
+      window.addEventListener('scroll', function (event) {
+        if (!didScroll) {
+          didScroll = true;
+          setTimeout(scrollPage, 250);
+        }
+      }, false);
+    }
+    function scrollPage() {
+      var sy = scrollY();
+      if (sy >= changeHeaderOn) {
+        $(header).addClass('navbar-scroll')
+      }
+      else {
+        $(header).removeClass('navbar-scroll')
+      }
+      didScroll = false;
+    }
+    function scrollY() {
+      return window.pageYOffset || docElem.scrollTop;
+    }
+    init();
+  })();
+
+  // Activate WOW.js plugin for animation on scroll
+  new WOW().init();
+</script>
+
+<!-- Additional style only for demo purpose -->
+<style>
+  .slick_demo_2 .ibox-content {
+    margin: 0 10px;
+  }
+</style>
+
+<environment names="Development,Staging,Production">
+  <link rel="stylesheet" href="~/lib/slick-carousel/slick/slick.css" />
+  <link rel="stylesheet" href="~/lib/slick-carousel/slick/slick-theme.css" />
+</environment>
+
+<environment names="Development">
+  <script src="~/lib/slick-carousel/slick/slick.js"></script>
+</environment>
+
+@section Scripts {
+  <script type="text/javascript">
+    function OnSelectionChange(select) {
+      var selectedOption = select.options[select.selectedIndex];
+      alert("The selected option is " + selectedOption.value);
+    }
+  </script>
+}

@@ -1,0 +1,157 @@
+@model IEnumerable<EncuestasMartinreaEstampados.Models.items>
+@using System;
+@using System.Collections.Generic;
+@using System.Data;
+@using System.Linq;
+@using System.Web;
+@using System.Web.Mvc;
+@using System.Web.Security;
+@using EncuestasMartinreaEstampados.Class;
+
+<environment names="Development">
+  <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/css/animate.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/css/style.css")" />
+</environment>
+<environment names="Staging,Production">
+  <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.min.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.min.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/css/animate.css")" />
+  <link rel="stylesheet" href="@Url.Content("~/css/style.css")" asp-append-version="true" />
+</environment>
+<environment names="Development,Staging,Productio">
+  <link rel="stylesheet" href="@Url.Content("~/lib/sweetalert/dist/sweetalert.css")" />
+</environment>
+
+<style>
+  .dropdown-menu-scrollable {
+    max-height: 300px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+    .dropdown-menu-scrollable::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .dropdown-menu-scrollable::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+
+    .dropdown-menu-scrollable::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 4px;
+    }
+
+      .dropdown-menu-scrollable::-webkit-scrollbar-thumb:hover {
+        background: #555;
+      }
+</style>
+
+<div class="ibox float-e-margins">
+  <div class="ibox-content">
+    <div class="col-sm-12">
+      <div class="btn-group">
+        @{
+          try
+          {
+            DataSet GetDpto = null;
+            GetDpto = GetInfoEncuesta.GetCargaDpto();
+
+            if (GetDpto != null)
+            {
+              if (GetDpto.Tables.Count > 0)
+              {
+                if (GetDpto.Tables[0].Rows.Count > 0)
+                {
+                  <button data-toggle="dropdown" class="btn btn-primary dropdown-toggle">SELECCIONAR DEPARTAMENTO </button>
+                  <ul class="dropdown-menu dropdown-menu-scrollable">
+                    @foreach (DataRow row in GetDpto.Tables[0].Rows)
+                    {
+                      string id = row["Id_Dpto"].ToString();
+                      string dpto = row["Departamento"].ToString();
+                      <li><a class="dropdown-item" href='@Url.Action("Tabla", "EspecificReport", new { IdDpto =id })'>@dpto</a></li>
+                    }
+                  </ul>
+                }
+              }
+            }
+            else
+            {
+              ViewBag.Message = "Recurso No Disponible";
+            }
+          }
+          catch (Exception ex)
+          {
+            //lst_destino.Visible = false;
+            //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "ImprimirEtiquetaM.cmb.NumerosdeParte-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
+          }
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<environment names="Development">
+  <script src="~/lib/jquery/dist/jquery.js"></script>
+  <script src="~/lib/Popper/popper.min.js"></script>
+  <script src="~/lib/bootstrap/dist/js/bootstrap.js"></script>
+  <script src="~/lib/metisMenu/dist/jquery.metisMenu.js"></script>
+  <script src="~/lib/slimScroll/jquery.slimscroll.js"></script>
+  <script src="~/lib/pace/pace.js"></script>
+  <script src="~/lib/wow/wow.min.js"></script>
+  <script src="~/js/script.js" asp-append-version="true"></script>
+</environment>
+
+<script>
+  $(document).ready(function () {
+    $('body').scrollspy({
+      target: '.navbar-fixed-top',
+      offset: 80
+    });
+
+    // Page scrolling feature
+    $('a.page-scroll').bind('click', function (event) {
+      var link = $(this);
+      $('html, body').stop().animate({
+        scrollTop: $(link.attr('href')).offset().top - 50
+      }, 500);
+      event.preventDefault();
+      $('#navbar').collapse('hide');
+    });
+  });
+
+  var cbpAnimatedHeader = (function () {
+    var docElem = document.documentElement,
+      header = document.querySelector('.navbar-default'),
+      didScroll = false,
+      changeHeaderOn = 200;
+    function init() {
+      window.addEventListener('scroll', function (event) {
+        if (!didScroll) {
+          didScroll = true;
+          setTimeout(scrollPage, 250);
+        }
+      }, false);
+    }
+    function scrollPage() {
+      var sy = scrollY();
+      if (sy >= changeHeaderOn) {
+        $(header).addClass('navbar-scroll')
+      }
+      else {
+        $(header).removeClass('navbar-scroll')
+      }
+      didScroll = false;
+    }
+    function scrollY() {
+      return window.pageYOffset || docElem.scrollTop;
+    }
+    init();
+  })();
+
+  // Activate WOW.js plugin for animation on scroll
+  new WOW().init();
+</script>

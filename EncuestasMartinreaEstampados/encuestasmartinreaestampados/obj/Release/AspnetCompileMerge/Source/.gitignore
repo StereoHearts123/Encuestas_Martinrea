@@ -1,0 +1,26 @@
+docs/_build
+*-dist.zip
+
+# OS or Editor folders
+.DS_Store
+.idea
+
+# Folders to ignore
+bower_components
+node_modules
+
+# Visual Studio files
+.vs/
+*/bin/
+*/obj/
+*.user
+*.suo
+*.cache
+*.db
+*.vssettings
+*.csproj.user
+*.csproj.user
+*.db-shm
+*.db-wal
+*.vsidx
+Web.config

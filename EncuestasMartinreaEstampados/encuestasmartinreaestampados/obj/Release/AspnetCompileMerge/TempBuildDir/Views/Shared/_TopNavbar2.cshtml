@@ -1,0 +1,122 @@
+@using System;
+@using System.Collections.Generic;
+@using System.Data;
+@using System.Linq;
+@using System.Web;
+@using System.Web.Mvc;
+@using System.Web.Security;
+@using EncuestasMartinreaEstampados.Class;
+
+<style>
+  .dropdown-menu-scrollable {
+    max-height: 300px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+    .dropdown-menu-scrollable::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .dropdown-menu-scrollable::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+
+    .dropdown-menu-scrollable::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 4px;
+    }
+
+      .dropdown-menu-scrollable::-webkit-scrollbar-thumb:hover {
+        background: #555;
+      }
+</style>
+
+<div class="row border-bottom white-bg">
+  <nav class="navbar navbar-expand-lg navbar-static-top" role="navigation">
+    <a href="#" class="navbar-brand">BIENVENIDO : @Session["NameUser"]</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <i class="fa fa-reorder"></i>
+    </button>
+    <div class="navbar-collapse collapse" id="navbar">
+      <ul class="nav navbar-nav mr-auto">
+        <li class="active">
+          <a aria-expanded="false" role="button" href="@Url.Action("Administrator", "Dashboard")"> Home</a>
+        </li>
+        <li class="dropdown">
+          <a aria-expanded="false" role="button" href="#" class="dropdown-toggle" data-toggle="dropdown">Contestar Encuesta</a>
+          <ul role="menu" class="dropdown-menu dropdown-menu-scrollable">
+            @{
+              try
+              {
+                DataSet GetDpto = null;
+                GetDpto = GetInfoEncuesta.GetCargaDpto();
+
+                if (GetDpto != null)
+                {
+                  if (GetDpto.Tables.Count > 0)
+                  {
+                    if (GetDpto.Tables[0].Rows.Count > 0)
+                    {
+
+                      foreach (DataRow row in GetDpto.Tables[0].Rows)
+                      {
+                        string id = row["Id_Dpto"].ToString();
+                        string dpto = row["Departamento"].ToString();
+                        <li><a href='@Url.Action("Getpreguntas", "Encuesta", new { Id_dpto =@id})'>@dpto</a></li>
+
+
+
+                      }
+                    }
+                  }
+
+                }
+                else
+                {
+
+                  ViewBag.Message = "Recurso No Disponible";
+
+                }
+              }
+              catch (Exception ex)
+              {
+                //lst_destino.Visible = false;
+                //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "ImprimirEtiquetaM.cmb.NumerosdeParte-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
+              }
+
+
+
+            }
+
+
+          </ul>
+        </li>
+        </li>
+        <li class="dropdown">
+          <a aria-expanded="false" role="button" href="#" class="dropdown-toggle" data-toggle="dropdown">Info. Encuestas</a>
+          <ul role="menu" class="dropdown-menu">
+            <li><a href="@Url.Action("Crud", "Dashboard")">Agregar Encuesta</a></li>
+            <li><a href="@Url.Action("Asignar","AsignarDepartamento")">Asignar Encuesta</a></li>
+          </ul>
+        </li>
+        <li class="dropdown">
+          <a aria-expanded="false" role="button" href="#" class="dropdown-toggle" data-toggle="dropdown">Reporte de Encuestas</a>
+          <ul role="menu" class="dropdown-menu">
+           
+            <li><a href="@Url.Action("ReporteEspecifico", "EspecificReport")">Especifico</a></li>
+          </ul>
+        </li>
+
+      </ul>
+      <ul class="nav navbar-top-links navbar-right">
+        <li>
+          <a href="@Url.Action("LogOff", "Login")">
+            <i class="fa fa-sign-out"></i> Log out
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</div>

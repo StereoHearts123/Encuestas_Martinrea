@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Web.Mvc;
+using System.Linq;
 
 namespace EncuestasMartinreaEstampados.Controllers
 {
@@ -47,10 +48,8 @@ namespace EncuestasMartinreaEstampados.Controllers
 
           if (departamentosAsignados != null && departamentosAsignados.Tables.Count > 0)
           {
-            foreach (DataRow row in departamentosAsignados.Tables[0].Rows)
-            {
-              departamentosIds.Add(Convert.ToInt32(row["Id_Dpto"]));
-            }
+            departamentosIds.AddRange(collection: from DataRow row in departamentosAsignados.Tables[0].Rows
+                                      select Convert.ToInt32(row["Id_Dpto"]));
           }
 
           ViewBag.DepartamentosAsignados = departamentosIds;
