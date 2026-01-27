@@ -332,15 +332,15 @@ namespace EncuestasMartinreaEstampados.Controllers
 
         System.Diagnostics.Debug.WriteLine($"Resultado de InsertQuestions: {SetDatos}");
 
-        if (SetDatos != null && SetDatos == "1")
+        if (SetDatos != null && (SetDatos == "1" || SetDatos == "0"))
         {
           TempData["Success"] = $"Encuesta asignada exitosamente a {departamentosSeleccionados.Length} departamento(s)";
-          System.Diagnostics.Debug.WriteLine("ASIGNACIÓN EXITOSA");
+          System.Diagnostics.Debug.WriteLine("ASIGNACIÓN EXITOSA - Resultado: " + SetDatos);
         }
         else
         {
           TempData["Error"] = "Error al guardar las asignaciones en la base de datos. Resultado: " + SetDatos;
-          System.Diagnostics.Debug.WriteLine("ERROR EN ASIGNACIÓN");
+          System.Diagnostics.Debug.WriteLine("ERROR EN ASIGNACIÓN - Resultado: " + SetDatos);
         }
 
         System.Diagnostics.Debug.WriteLine("=== FIN DEBUG SETENCUESTA ===");

@@ -10,6 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login - Encuestas Martinrea</title>
   <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     .gray-bg {
       background-color: #f3f3f4;
@@ -27,6 +28,57 @@
       width: 100px;
       height: 100px;
     }
+
+    .admin-password-container {
+      display: none;
+      margin-top: 15px;
+      animation: fadeIn 0.5s;
+    }
+
+    .user-info {
+      margin-bottom: 15px;
+      padding: 10px;
+      background-color: #f8f9fa;
+      border-radius: 5px;
+      display: none;
+      text-align: left;
+    }
+
+      .user-info.admin {
+        border-left: 4px solid #dc3545;
+      }
+
+      .user-info.normal {
+        border-left: 4px solid #28a745;
+      }
+
+    @@keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .badge-admin {
+      background-color: #dc3545;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .badge-user {
+      background-color: #28a745;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body class="gray-bg">
@@ -36,7 +88,7 @@
         <img alt="image" class="rounded-circle circle-border" src="~/images/logoMREA.jpg">
       </div>
       <h3>Inicie Sesión</h3>
-      <p>Encuestas Martinrea </p>
+      <p>Encuestas Martinrea</p>
 
       @if (!ViewData.ModelState.IsValid)
       {
@@ -45,32 +97,247 @@
         </div>
       }
 
+      @if (TempData["Error"] != null)
+      {
+        <div class="alert alert-danger">
+          @TempData["Error"]
+        </div>
+      }
+
+      <!-- Información del usuario -->
+      <div class="user-info" id="userInfoContainer">
+        <div><strong id="userName"></strong></div>
+        <div class="mt-1">
+          <span id="userTypeBadge"></span>
+          <span id="userTypeText" class="small text-muted ml-1"></span>
+        </div>
+      </div>
+
       @using (Html.BeginForm("Authentication", "Login", FormMethod.Post, new { id = "loginForm" }))
       {
         @Html.AntiForgeryToken()
 
+        <!-- Campo para número de empleado -->
         <div class="form-group">
-          <input type="password"
+          <input type="text"
                  name="Password"
                  class="form-control"
                  placeholder="Número de Empleado"
                  onkeypress="return (event.charCode >= 48 && event.charCode <= 57)"
                  required
-                 id="passwordInput" />
+                 id="numEmpInput"
+                 autocomplete="off"
+                 autofocus />
         </div>
-        <button type="submit" class="btn btn-primary btn-block">ACEPTAR</button>
+
+        <!-- Campo para contraseña de admin -->
+        <div class="form-group admin-password-container" id="adminPasswordContainer">
+          <div class="input-group">
+            <input type="password"
+                   name="AdminPassword"
+                   class="form-control"
+                   placeholder="Contraseña de Administrador"
+                   id="adminPasswordInput"
+                   autocomplete="off" />
+            <div class="input-group-append">
+              <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <small class="form-text text-muted">
+            <i class="fas fa-shield-alt"></i> Requerida para acceso administrativo
+          </small>
+        </div>
+
+        <!-- Campos ocultos -->
+        <input type="hidden" name="UsuarioVerificado" id="usuarioVerificado" value="false" />
+        <input type="hidden" name="EsAdministrador" id="esAdministrador" value="false" />
+
+        <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
+          <i class="fas fa-sign-in-alt"></i> INGRESAR
+        </button>
       }
+
+      <div class="text-center mt-3">
+        <small class="text-muted">
+          <i class="fas fa-info-circle"></i> Solo números. Admin requiere contraseña adicional
+        </small>
+      </div>
     </div>
   </div>
 
+  <!-- CAMBIO AQUÍ: jQuery desde CDN en lugar de local -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script>
-    // Capturar la tecla Enter para enviar el formulario
-    document.getElementById('passwordInput').addEventListener('keypress', function (event) {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        document.getElementById('loginForm').submit();
-      }
-    });
+        $(document).ready(function () {
+            let usuarioVerificado = false;
+            let esAdministrador = false;
+            let nombreUsuario = '';
+
+            // Mostrar/ocultar contraseña
+            $('#togglePassword').click(function () {
+                const passwordInput = $('#adminPasswordInput');
+                const icon = $(this).find('i');
+
+                if (passwordInput.attr('type') === 'password') {
+                    passwordInput.attr('type', 'text');
+                    icon.removeClass('fa-eye').addClass('fa-eye-slash');
+                } else {
+                    passwordInput.attr('type', 'password');
+                    icon.removeClass('fa-eye-slash').addClass('fa-eye');
+                }
+            });
+
+            // Verificar usuario al perder foco o presionar Enter
+            $('#numEmpInput').on('blur', function () {
+                verificarUsuarioSiEsNecesario();
+            });
+
+            $('#numEmpInput').on('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    verificarUsuarioSiEsNecesario();
+                }
+            });
+
+            function verificarUsuarioSiEsNecesario() {
+                const numEmp = $('#numEmpInput').val().trim();
+
+                if (numEmp.length > 0 && !usuarioVerificado) {
+                    verificarUsuario(numEmp);
+                }
+            }
+
+            function verificarUsuario(numEmp) {
+                // Mostrar estado de carga
+                const btn = $('#submitBtn');
+                const originalText = btn.html();
+                btn.html('<i class="fas fa-spinner fa-spin"></i> Verificando...').prop('disabled', true);
+
+                // Obtener token anti-forgery
+                var token = $('input[name="__RequestVerificationToken"]').val();
+
+                $.ajax({
+                    url: '@Url.Action("VerificarUsuario", "Login")',
+                    type: 'POST',
+                    headers: {
+                        'RequestVerificationToken': token
+                    },
+                    data: {
+                        numeroEmpleado: numEmp,
+                        __RequestVerificationToken: token
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            usuarioVerificado = true;
+                            esAdministrador = response.esAdmin;
+                            nombreUsuario = response.nombre;
+
+                            // Actualizar campos ocultos
+                            $('#usuarioVerificado').val('true');
+                            $('#esAdministrador').val(esAdministrador.toString());
+
+                            // Mostrar información del usuario
+                            $('#userName').text(nombreUsuario);
+
+                            if (esAdministrador) {
+                                $('#userInfoContainer')
+                                    .removeClass('normal')
+                                    .addClass('admin')
+                                    .show();
+                                $('#userTypeBadge').html('<span class="badge-admin">ADMIN</span>');
+                                $('#userTypeText').text(' - Acceso administrativo');
+
+                                // Mostrar campo de contraseña admin
+                                $('#adminPasswordContainer').slideDown(300);
+                                $('#adminPasswordInput').prop('required', true).focus();
+                                btn.html('<i class="fas fa-lock"></i> INGRESAR CONTRASEÑA');
+                            } else {
+                                $('#userInfoContainer')
+                                    .removeClass('admin')
+                                    .addClass('normal')
+                                    .show();
+                                $('#userTypeBadge').html('<span class="badge-user">USUARIO</span>');
+                                $('#userTypeText').text(' - Acceso normal');
+
+                                $('#adminPasswordContainer').slideUp(300);
+                                $('#adminPasswordInput').prop('required', false);
+                                btn.html('<i class="fas fa-sign-in-alt"></i> INGRESAR AL SISTEMA');
+                            }
+                        } else {
+                            // Resetear estado
+                            resetearEstado();
+                            $('#userInfoContainer').hide();
+
+                            if (response.message) {
+                                // Mostrar mensaje de error específico
+                                alert(response.message);
+                            } else {
+                                alert('Usuario no encontrado en el sistema');
+                            }
+                        }
+
+                        btn.prop('disabled', false);
+                    },
+                    error: function (xhr, status, error) {
+                        resetearEstado();
+                        btn.prop('disabled', false).html(originalText);
+                        console.error('AJAX Error:', status, error, xhr.responseText);
+                        alert('Error de conexión con el servidor: ' + status + ' - ' + error);
+                    }
+                });
+            }
+
+            function resetearEstado() {
+                usuarioVerificado = false;
+                esAdministrador = false;
+                nombreUsuario = '';
+                $('#usuarioVerificado').val('false');
+                $('#esAdministrador').val('false');
+                $('#userInfoContainer').hide();
+                $('#adminPasswordContainer').hide();
+                $('#adminPasswordInput').prop('required', false).val('');
+                $('#submitBtn').html('<i class="fas fa-sign-in-alt"></i> INGRESAR');
+            }
+
+            // Resetear cuando cambia el número
+            $('#numEmpInput').on('input', function () {
+                if (usuarioVerificado) {
+                    resetearEstado();
+                }
+            });
+
+            // Validar formulario antes de enviar
+            $('#loginForm').on('submit', function (e) {
+                const numEmp = $('#numEmpInput').val().trim();
+                const adminPassword = $('#adminPasswordInput').val();
+
+                if (!usuarioVerificado) {
+                    e.preventDefault();
+                    alert('Por favor, primero verifique su número de empleado');
+                    $('#numEmpInput').focus();
+                    return false;
+                }
+
+                if (esAdministrador && (!adminPassword || adminPassword.trim() === '')) {
+                    e.preventDefault();
+                    alert('Los usuarios administradores deben ingresar la contraseña de administración');
+                    $('#adminPasswordInput').focus();
+                    return false;
+                }
+
+                return true;
+            });
+
+            // Manejar Enter en campo de contraseña admin
+            $('#adminPasswordInput').on('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    $('#loginForm').submit();
+                }
+            });
+        });
   </script>
 </body>
 </html>
