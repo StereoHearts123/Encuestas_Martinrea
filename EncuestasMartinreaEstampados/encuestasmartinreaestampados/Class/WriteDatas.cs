@@ -229,181 +229,64 @@ namespace EncuestasMartinreaEstampados.Class
       return ds;
     }
     ////////////////////////////////////////////
-    public static String InsertQuestions(
+    // ============ MÉTODO INSERTQUESTIONSACTUALIZADO CON TODOS LOS DEPARTAMENTOS NUEVOS ============
+    public static String InsertQuestionsFinal(
     String NombreEncuesta,
     String Fecha,
-    String Sistemas,
-    String Ingenieria,
-    String RecursosHumanos,
-    String Mantenimiento,
-    String Produccion,
-    String Proyectos,
-    String Calidad,
-    String ToolRoom,
-    String Finanzas,
-    String Gerencia,
-    String IngenieriaHS,
-    String NuevosNegocios,
-    String LaserPlaca,
-    String Pintura,
-    String ProduccionModulos,
-    String SCO,
-    String MejoraContinua,
-    String LaboratorioMedicion,
-    String MttoHS,
-    String MttoEnsamble,
-    String GerenciaGeneral,
-    string IngenieriaPrensas,
-    string Planta2)
+    // Módulos (IDs 1-5)
+    String ModulosCalidadIngenieria,
+    String ModulosProduccion,
+    String ModulosSCO,
+    String ModulosMantenimiento,
+    String ModulosGerencia,
+    // Industrial (IDs 6-13)
+    String IndustrialCalidad,
+    String IndustrialIngenieria,
+    String IndustrialMantenimiento,
+    String IndustrialToolRoom,
+    String IndustrialSCO,
+    String IndustrialProduccion,
+    String IndustrialGerencia,
+    String IndustrialRH,
+    // Generales (IDs 14-17)
+    String GeneralFinanzas,
+    String GeneralGerencia,
+    String GeneralRH,
+    String GeneralSistemas)
     {
       List<string> resultados = new List<string>();
 
       try
       {
-        // MAPEO ACTUALIZADO CON NOMBRES CLAROS
-        if (Sistemas.Equals("1")) // SISTEMAS - ID 9
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "9"));
-        }
+        // MÓDULOS
+        if (ModulosCalidadIngenieria.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "1"));
+        if (ModulosProduccion.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "2"));
+        if (ModulosSCO.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "3"));
+        if (ModulosMantenimiento.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "4"));
+        if (ModulosGerencia.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "5"));
 
-        if (Ingenieria.Equals("1")) // INGENIERIA - ID 5
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "5"));
-        }
+        // INDUSTRIAL
+        if (IndustrialCalidad.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "6"));
+        if (IndustrialIngenieria.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "7"));
+        if (IndustrialMantenimiento.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "8"));
+        if (IndustrialToolRoom.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "9"));
+        if (IndustrialSCO.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "10"));
+        if (IndustrialProduccion.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "11"));
+        if (IndustrialGerencia.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "12"));
+        if (IndustrialRH.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "13"));
 
-        if (RecursosHumanos.Equals("1")) // RECURSOS HUMANOS - ID 18
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "18"));
-        }
+        // GENERALES
+        if (GeneralFinanzas.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "14"));
+        if (GeneralGerencia.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "15"));
+        if (GeneralRH.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "16"));
+        if (GeneralSistemas.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "17"));
 
-        if (Mantenimiento.Equals("1")) // MANTENIMIENTO - ID 1
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "1"));
-        }
-
-        if (Produccion.Equals("1")) // PRODUCCION - ID 4
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "4"));
-        }
-
-        if (Proyectos.Equals("1")) // PROYECTOS - ID 17
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "17"));
-        }
-
-        if (Calidad.Equals("1")) // CALIDAD - ID 7
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "7"));
-        }
-
-        if (ToolRoom.Equals("1")) // TOOL ROOM - ID 2
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "2"));
-        }
-
-        if (Finanzas.Equals("1")) // FINANZAS - ID 11
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "11"));
-        }
-
-        if (Gerencia.Equals("1")) // GERENCIA - ID 12
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "12"));
-        }
-
-        if (NuevosNegocios.Equals("1")) // NUEVOS NEGOCIOS - ID 8
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "8"));
-        }
-
-        if (GerenciaGeneral.Equals("1")) // GERENCIA GENERAL - ID 3
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "3"));
-        }
-
-        if (LaserPlaca.Equals("1")) // LASER PLACA - ID 6
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "6"));
-        }
-
-        if (Pintura.Equals("1")) // PINTURA - ID 10
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "10"));
-        }
-
-        if (ProduccionModulos.Equals("1")) // PRODUCCION MODULOS - ID 13
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "13"));
-        }
-
-        if (SCO.Equals("1")) // SCO - ID 14
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "14"));
-        }
-
-        if (MejoraContinua.Equals("1")) // MEJORA CONTINUA - ID 15
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "15"));
-        }
-
-        if (LaboratorioMedicion.Equals("1")) // LABORATORIO DE MEDICION - ID 16
-        {
-          resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "16"));
-        }
-
-        // Verificar si al menos una operación fue exitosa
-        if (resultados.Any(r => r == "1"))
-        {
-          return "1";
-        }
-        else
-        {
-          return "0";
-        }
+        return resultados.Any(r => r == "1") ? "1" : "0";
       }
       catch (Exception ex)
       {
-        System.Diagnostics.Debug.WriteLine($"Error en InsertQuestions: {ex.Message}");
+        System.Diagnostics.Debug.WriteLine($"Error en InsertQuestionsFinal: {ex.Message}");
         return "0";
-      }
-    }
-    
-
-    // MÉTODO NUEVO - Específico para asignar departamentos usando Id_Opto
-    public static string AsignarEncuestaADepartamentos(string nombreEncuesta, string mes, string[] idOptosSeleccionados)
-    {
-      try
-      {
-        // 1. Obtener el ID de la encuesta
-        int idEncuesta = ObtenerIdEncuestaPorNombreYMes(nombreEncuesta, mes);
-
-        if (idEncuesta == 0)
-        {
-          return "Error: No se encontró la encuesta";
-        }
-
-        // 2. Asignar cada departamento seleccionado
-        int asignacionesExitosas = 0;
-        foreach (string idOptoStr in idOptosSeleccionados)
-        {
-          int idOpto = int.Parse(idOptoStr);
-
-          // Verificar si ya existe la asignación
-          if (!ExisteAsignacion(idEncuesta, idOpto))
-          {
-            // Insertar nueva asignación
-            if (InsertarAsignacion(idEncuesta, idOpto, mes))
-            {
-              asignacionesExitosas++;
-            }
-          }
-        }
-
-        return asignacionesExitosas > 0 ? "OK" : "Error: No se pudieron realizar las asignaciones";
-      }
-      catch (Exception ex)
-      {
-        return $"Error: {ex.Message}";
       }
     }
 

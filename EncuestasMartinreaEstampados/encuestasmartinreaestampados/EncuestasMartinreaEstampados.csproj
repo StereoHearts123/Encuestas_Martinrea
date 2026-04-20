@@ -3945,6 +3945,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="Class\GetInfoEmpleado.cs" />
     <Compile Include="Class\GetInfoEncuesta.cs" />
     <Compile Include="Class\GetInfoEncuestaHelpers.cs" />
     <Compile Include="Class\GetInfoPassword.cs" />

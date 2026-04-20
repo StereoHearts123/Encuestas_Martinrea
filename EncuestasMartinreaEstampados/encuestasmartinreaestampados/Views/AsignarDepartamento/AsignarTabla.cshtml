@@ -13,130 +13,28 @@
     margin-top: 20px;
   }
 
-  .container {
-  }
-
   .TableChecks {
     border-collapse: separate;
     border-spacing: 70px 5px;
   }
 
-  .datagrid tableC {
-    border-collapse: collapse;
-    text-align: left;
-    width: 100%;
+  .grupo-departamentos {
+    margin-bottom: 20px;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: #f9f9f9;
   }
 
-  .datagrid {
-    font: normal 12px/150% Arial, Helvetica, sans-serif;
-    background: #fff;
-    overflow: hidden;
-    border: 1px solid #006699;
-    -webkit-border-radius: 3px;
-    -moz-border-radius: 3px;
-    border-radius: 3px;
+  .grupo-titulo {
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: #006699;
+    font-size: 16px;
   }
 
-    .datagrid tableC td, .datagrid table th {
-      padding: 3px 10px;
-    }
-
-    .datagrid tableC thead th {
-      background: -webkit-gradient( linear, left top, left bottom, color-stop(0.05, #006699), color-stop(1, #00557F) );
-      background: -moz-linear-gradient( center top, #006699 5%, #00557F 100% );
-      filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#006699', endColorstr='#00557F');
-      background-color: #006699;
-      color: #FFFFFF;
-      font-size: 15px;
-      font-weight: bold;
-      border-left: 1px solid #0070A8;
-    }
-
-      .datagrid tableC thead th:first-child {
-        border: none;
-      }
-
-    .datagrid tableC tbody td {
-      color: #00557F;
-      border-left: 1px solid #E1EEF4;
-      font-size: 12px;
-      font-weight: normal;
-    }
-
-    .datagrid tableC tbody .alt td {
-      background: #E1EEf4;
-      color: #00557F;
-    }
-
-    .datagrid tableC tbody td:first-child {
-      border-left: none;
-    }
-
-    .datagrid tableC tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    .datagrid tableC tfoot td div {
-      border-top: 1px solid #006699;
-      background: #E1EEf4;
-    }
-
-    .datagrid tableC tfoot td {
-      padding: 0;
-      font-size: 12px
-    }
-
-      .datagrid tableC tfoot td div {
-        padding: 2px;
-      }
-
-      .datagrid tableC tfoot td ul {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        text-align: right;
-      }
-
-    .datagrid tableC tfoot li {
-      display: inline;
-    }
-
-      .datagrid tableC tfoot li a {
-        text-decoration: none;
-        display: inline-block;
-        padding: 2px 8px;
-        margin: 1px;
-        color: #FFFFFF;
-        border: 1px solid #006699;
-        -webkit-border-radius: 3px;
-        -moz-border-radius: 3px;
-        border-radius: 3px;
-        background: -webkit-gradient( linear, left top, left bottom, color-stop(0.05, #006699), color-stop(1, #00557F) );
-        background: -moz-linear-gradient( center top, #006699 5%, #00557F 100% );
-        filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#006699', endColorstr='#00557F');
-        background-color: #006699;
-      }
-
-    .datagrid tableC tfoot ul.active, .datagrid tableC tfoot ul a:hover {
-      text-decoration: none;
-      border-color: #00557F;
-      color: #FFFFFF;
-      background: none;
-      background-color: #006699;
-    }
-
-  .btn btn-primary btn-sm {
-    text-align: center;
-    align-items: center;
-  }
-
-  .divchecks {
-    position: relative;
-  }
-
-  #botonchecks {
-    position: absolute;
-    left: 45%;
+  .btn {
+    margin-top: 20px;
   }
 </style>
 
@@ -151,11 +49,11 @@
       <div class="row">
         <div class="col-sm-6 col-md-12">
           <div class="table-responsive">
-            <table id="tableC" class="table">
+            <table class="table">
               <thead>
                 <tr class="titulos">
-                  <td>Pregunta</td>
-                  <td>Mes</td>
+                  <th>Pregunta</th>
+                  <th>Mes</th>
                 </tr>
               </thead>
               <tbody>
@@ -179,7 +77,6 @@
                 mes = item.Mes;
               }
 
-              // Obtener departamentos asignados
               var departamentosAsignados = ViewBag.DepartamentosAsignados as List<int> ?? new List<int>();
             }
 
@@ -187,43 +84,62 @@
             {
               @Html.AntiForgeryToken()
 
-              <!-- Campos ocultos -->
               <input type="hidden" name="NombreEn" value="@encuesta" />
               <input type="hidden" name="Mes" value="@mes" />
 
               <div class="divchecks">
-                <div class="divchecks">
+
+                <!-- GRUPO 1: MÓDULOS -->
+                <div class="grupo-departamentos">
+                  <div class="grupo-titulo">🔷 MÓDULOS</div>
                   <table class="TableChecks">
                     <tr>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="9" @(departamentosAsignados.Contains(9) ? "checked" : "") />SISTEMAS</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="5" @(departamentosAsignados.Contains(5) ? "checked" : "") />INGENIERIA</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="4" @(departamentosAsignados.Contains(4) ? "checked" : "") />PRODUCCION</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="18" @(departamentosAsignados.Contains(18) ? "checked" : "") />RECURSOS HUMANOS</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="17" @(departamentosAsignados.Contains(17) ? "checked" : "") />PROYECTOS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="1" @(departamentosAsignados.Contains(1) ? "checked" : "") /> CALIDAD/INGENIERIA</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="2" @(departamentosAsignados.Contains(2) ? "checked" : "") /> PRODUCCION</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="3" @(departamentosAsignados.Contains(3) ? "checked" : "") /> SCO</label></td>
                     </tr>
                     <tr>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="7" @(departamentosAsignados.Contains(7) ? "checked" : "") />CALIDAD</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="2" @(departamentosAsignados.Contains(2) ? "checked" : "") />TOOL ROOM</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="11" @(departamentosAsignados.Contains(11) ? "checked" : "") />FINANZAS</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="3" @(departamentosAsignados.Contains(3) ? "checked" : "") />GERENCIA GENERAL</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="8" @(departamentosAsignados.Contains(8) ? "checked" : "") />NUEVOS NEGOCIOS</label></td>
-                    </tr>
-                    <tr>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="13" @(departamentosAsignados.Contains(13) ? "checked" : "") />PRODUCCION MODULOS</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="6" @(departamentosAsignados.Contains(6) ? "checked" : "") />LASER PLACA</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="10" @(departamentosAsignados.Contains(10) ? "checked" : "") />PINTURA</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="14" @(departamentosAsignados.Contains(14) ? "checked" : "") />SCO</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="15" @(departamentosAsignados.Contains(15) ? "checked" : "") />MEJORA CONTINUA</label></td>
-                    </tr>
-                    <tr>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="16" @(departamentosAsignados.Contains(16) ? "checked" : "") />LABORATORIO MEDICION</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="12" @(departamentosAsignados.Contains(12) ? "checked" : "") />GERENCIA</label></td>
-                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="1" @(departamentosAsignados.Contains(1) ? "checked" : "") />MANTENIMIENTO</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="4" @(departamentosAsignados.Contains(4) ? "checked" : "") /> MANTENIMIENTO</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="5" @(departamentosAsignados.Contains(5) ? "checked" : "") /> GERENCIA</label></td>
                     </tr>
                   </table>
                 </div>
 
-                <button class="btn btn-primary btn-sm" type="submit" id="botonchecks">Actualizar Asignación</button>
+                <!-- GRUPO 2: INDUSTRIAL -->
+                <div class="grupo-departamentos">
+                  <div class="grupo-titulo">🏭 INDUSTRIAL</div>
+                  <table class="TableChecks">
+                    <tr>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="6" @(departamentosAsignados.Contains(6) ? "checked" : "") /> CALIDAD</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="7" @(departamentosAsignados.Contains(7) ? "checked" : "") /> INGENIERIA</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="8" @(departamentosAsignados.Contains(8) ? "checked" : "") /> MANTENIMIENTO</label></td>
+                    </tr>
+                    <tr>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="9" @(departamentosAsignados.Contains(9) ? "checked" : "") /> TOOL ROOM</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="10" @(departamentosAsignados.Contains(10) ? "checked" : "") /> SCO</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="11" @(departamentosAsignados.Contains(11) ? "checked" : "") /> PRODUCCION</label></td>
+                    </tr>
+                    <tr>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="12" @(departamentosAsignados.Contains(12) ? "checked" : "") /> GERENCIA</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="13" @(departamentosAsignados.Contains(13) ? "checked" : "") /> RECURSOS HUMANOS</label></td>
+                    </tr>
+                  </table>
+                </div>
+
+                <!-- GRUPO 3: GENERALES -->
+                <div class="grupo-departamentos">
+                  <div class="grupo-titulo">📋 GENERALES</div>
+                  <table class="TableChecks">
+                    <tr>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="14" @(departamentosAsignados.Contains(14) ? "checked" : "") /> FINANZAS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="15" @(departamentosAsignados.Contains(15) ? "checked" : "") /> GERENCIA</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="16" @(departamentosAsignados.Contains(16) ? "checked" : "") /> RECURSOS HUMANOS</label></td>
+                      <td><label><input type="checkbox" name="DepartamentosSeleccionados" value="17" @(departamentosAsignados.Contains(17) ? "checked" : "") /> SISTEMAS</label></td>
+                    </tr>
+                  </table>
+                </div>
+
+                <button class="btn btn-primary btn-sm" type="submit">Actualizar Asignación</button>
               </div>
             }
           </div>
@@ -235,61 +151,16 @@
 
 @section Scripts {
   <script>
-        $(document).ready(function () {
-            // Manejar cambios en los checkboxes para desasignar
-            $('input[name="DepartamentosSeleccionados"]').change(function () {
-                var checkbox = $(this);
-                var wasChecked = checkbox.data('was-checked');
-                var isNowChecked = checkbox.is(':checked');
-
-                // Si estaba marcado y ahora no está marcado, desasignar
-                if (wasChecked && !isNowChecked) {
-                    if (confirm('¿Está seguro que desea desasignar este departamento de la encuesta?')) {
-                        var departamentoId = checkbox.val();
-                        var nombreEncuesta = $('input[name="NombreEn"]').val();
-
-                        // Llamar al servidor para desasignar
-                        $.post('@Url.Action("DesasignarDepartamento", "AsignarDepartamento")', {
-                            nombreEncuesta: nombreEncuesta,
-                            idDepartamento: departamentoId
-                        }, function(response) {
-                            if (response.success) {
-                                alert('Departamento desasignado correctamente');
-                            } else {
-                                alert('Error al desasignar el departamento');
-                                checkbox.prop('checked', true); // Revertir el cambio
-                            }
-                        }).fail(function() {
-                            alert('Error al desasignar el departamento');
-                            checkbox.prop('checked', true); // Revertir el cambio
-                        });
-                    } else {
-                        // Si el usuario cancela, revertir el cambio
-                        checkbox.prop('checked', true);
-                    }
-                }
-
-                // Actualizar el estado anterior
-                checkbox.data('was-checked', isNowChecked);
-            });
-
-            // Inicializar el estado anterior de los checkboxes
-            $('input[name="DepartamentosSeleccionados"]').each(function() {
-                $(this).data('was-checked', $(this).is(':checked'));
-            });
-
-            // Validación del formulario
-            $('#asignacionForm').on('submit', function (e) {
-                var departamentosSeleccionados = $('input[name="DepartamentosSeleccionados"]:checked').length;
-
-                if (departamentosSeleccionados === 0) {
-                    e.preventDefault();
-                    alert('Por favor seleccione al menos un departamento');
-                    return false;
-                }
-
-                return true;
-            });
-        });
+    $(document).ready(function () {
+      $('#asignacionForm').on('submit', function (e) {
+        var departamentosSeleccionados = $('input[name="DepartamentosSeleccionados"]:checked').length;
+        if (departamentosSeleccionados === 0) {
+          e.preventDefault();
+          alert('Por favor seleccione al menos un departamento');
+          return false;
+        }
+        return true;
+      });
+    });
   </script>
 }
