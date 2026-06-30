@@ -5,29 +5,18 @@ using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using System.Web;
-using System.Web.UI.WebControls;
-using System.Windows;
 using EncuestasMartinreaEstampados.Models;
-using System.Web.Services.Description;
-using System.Windows.Forms;
 
 namespace EncuestasMartinreaEstampados.Class
 {
-
-
   public class WriteDatas
   {
-
-
-    public static String InsertStatus(String NumEmpleado, int Status, String Encuesta, string Mes, int dpto)//D2XX
+    public static String InsertStatus(String NumEmpleado, int Status, String Encuesta, string Mes, int dpto)
     {
-      //Creacion de instacia de conexion
       SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
       String ds = "";
       try
       {
-        //Parametros para Store Procedure
         SqlParameter[] parameter = new SqlParameter[5];
         parameter[0] = new SqlParameter("@NumEmplado", NumEmpleado);
         parameter[1] = new SqlParameter("@Status", Status);
@@ -35,253 +24,261 @@ namespace EncuestasMartinreaEstampados.Class
         parameter[3] = new SqlParameter("@Encuesta", Encuesta);
         parameter[4] = new SqlParameter("@Id_Dpto", dpto);
 
-
-        //Peticion de datos a Store procedure
         ds = SqlHelper.ExecuteScalar(conn, "SP_InsertStatus", parameter).ToString();
       }
       catch (Exception ex)
       {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
+        System.Diagnostics.Debug.WriteLine($"Error en InsertStatus: {ex.Message}");
       }
       conn.Close();
       return ds;
-
     }
 
-    public static String InsertDatas(String NombreEncuesta, String Pregunta, String Fecha)//D2XX
+    public static String InsertDatas(String NombreEncuesta, String Pregunta, String Fecha)
     {
-      //Creacion de instacia de conexion
       SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
       String ds = "";
       try
       {
-        //Parametros para Store Procedure
         SqlParameter[] parameter = new SqlParameter[3];
         parameter[0] = new SqlParameter("@NombreEncuesta", NombreEncuesta);
         parameter[1] = new SqlParameter("@Pregunta", Pregunta);
         parameter[2] = new SqlParameter("@Fecha", Fecha);
 
-        //Peticion de datos a Store procedure
         ds = SqlHelper.ExecuteScalar(conn, "SP_InsertEncuesta", parameter).ToString();
       }
       catch (Exception ex)
       {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
+        System.Diagnostics.Debug.WriteLine($"Error en InsertDatas: {ex.Message}");
       }
       conn.Close();
       return ds;
-
     }
 
-    public static String Update(String _Idencuesta, String _Dpto, String _Name, String _Date, String _Pregunta)//D2XX
+    public static String Update(String _Idencuesta, String _Dpto, String _Name, String _Date, String _Pregunta)
     {
-      //Creacion de instacia de conexion
       SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
       String ds = "";
       try
       {
-        //Parametros para Store Procedure
         SqlParameter[] parameter = new SqlParameter[5];
         parameter[0] = new SqlParameter("@Id_Encuesta", _Idencuesta);
         parameter[1] = new SqlParameter("@Pregunta", _Pregunta);
         parameter[2] = new SqlParameter("@Nombre", _Name);
         parameter[3] = new SqlParameter("@Fecha_Alta", _Date);
         parameter[4] = new SqlParameter("@Id_Dpto", _Dpto);
-        //Peticion de datos a Store procedure
         ds = SqlHelper.ExecuteScalar(conn, "SP_Update", parameter).ToString();
       }
       catch (Exception ex)
       {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
+        System.Diagnostics.Debug.WriteLine($"Error en Update: {ex.Message}");
       }
       conn.Close();
       return ds;
-
     }
 
-    public static String InsertValores(String _IdPregunta, String _IDdpto)//D2XX
+    public static String InsertValores(String _IdPregunta, String _IDdpto)
     {
-      //Creacion de instacia de conexion
       SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
       String ds = "";
       try
       {
-
-
         SqlParameter[] parameter = new SqlParameter[2];
-
         parameter[0] = new SqlParameter("@Id_Pregunta", _IdPregunta);
-
         parameter[1] = new SqlParameter("@Id_Dpto", _IDdpto);
         ds = SqlHelper.ExecuteScalar(conn, "SP_SetValores", parameter).ToString();
-
-
-      }
-      catch (ExecutionEngineException ex)
-      {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
-      }
-      conn.Close();
-      return ds;
-
-    }
-
-    public static String InsertarResultado(String IdResultado, String Dpto)///D2XX
-    {
-      //Creacion de instacia de conexion
-      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
-      String ds = "";
-      try
-      {
-
-
-        SqlParameter[] parameter = new SqlParameter[2];
-
-        parameter[0] = new SqlParameter("@Valor", IdResultado);
-        parameter[1] = new SqlParameter("@Dpto", Dpto);
-
-
-
-        ds = SqlHelper.ExecuteScalar(conn, "SP_ValorResultado", parameter).ToString();
-
-
-      }
-      catch (ExecutionEngineException ex)
-      {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
-      }
-      conn.Close();
-      return ds;
-
-    }
-    public static String Eliminar(String id)///D2XX
-    {
-      //Creacion de instacia de conexion
-      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
-      String ds = "";
-      try
-      {
-
-
-        SqlParameter[] parameter = new SqlParameter[1];
-
-        parameter[0] = new SqlParameter("@Id_Dpto", id);
-
-
-
-
-        ds = SqlHelper.ExecuteScalar(conn, "SP_Eliminar", parameter).ToString();
-
-
-      }
-      catch (ExecutionEngineException ex)
-      {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
-      }
-      conn.Close();
-      return ds;
-
-    }
-    public static string MetodoAutoRegistroPreguntas(String Nombre, String Fecha, string ID)//D2XX
-    {
-      //Creacion de instacia de conexion
-      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
-      string[] ArregloPreguntas;
-      String ds = "";
-      try
-      {
-        
-        int e = 0;
-        DataSet getpreguntas = GetInfoEncuesta.ObtenerPregunta(Nombre);
-        int cantidadpreguntas = getpreguntas.Tables[0].Rows.Count;
-        ArregloPreguntas = new string[cantidadpreguntas];
-        
-
-        foreach (DataRow dr in getpreguntas.Tables[0].Rows)
-        {
-          ArregloPreguntas[e] = dr[0].ToString();
-          SqlParameter[] parameter = new SqlParameter[4];
-          parameter[0] = new SqlParameter("@Pregunta", ArregloPreguntas[e]);
-          parameter[1] = new SqlParameter("@Nombre", Nombre);
-          parameter[2] = new SqlParameter("@Fecha", Fecha);
-          parameter[3] = new SqlParameter("@Id_Dpto", ID);
-
-
-          ds = SqlHelper.ExecuteNonQuery(conn, "SP_SetEncuesta", parameter).ToString();
-          e++;
-          
-      
-        }
-
-     
-        conn.Close();
-
-
-
-
       }
       catch (Exception ex)
       {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
+        System.Diagnostics.Debug.WriteLine($"Error en InsertValores: {ex.Message}");
       }
-
-      
+      conn.Close();
       return ds;
     }
-    ////////////////////////////////////////////
-    // ============ MÉTODO INSERTQUESTIONSACTUALIZADO CON TODOS LOS DEPARTAMENTOS NUEVOS ============
-    public static String InsertQuestionsFinal(
-    String NombreEncuesta,
-    String Fecha,
-    // Módulos (IDs 1-5)
-    String ModulosCalidadIngenieria,
-    String ModulosProduccion,
-    String ModulosSCO,
-    String ModulosMantenimiento,
-    String ModulosGerencia,
-    // Industrial (IDs 6-13)
-    String IndustrialCalidad,
-    String IndustrialIngenieria,
-    String IndustrialMantenimiento,
-    String IndustrialToolRoom,
-    String IndustrialSCO,
-    String IndustrialProduccion,
-    String IndustrialGerencia,
-    String IndustrialRH,
-    // Generales (IDs 14-17)
-    String GeneralFinanzas,
-    String GeneralGerencia,
-    String GeneralRH,
-    String GeneralSistemas)
+
+    public static String InsertarResultado(String IdResultado, String Dpto)
     {
-      List<string> resultados = new List<string>();
+      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
+      String ds = "";
+      try
+      {
+        SqlParameter[] parameter = new SqlParameter[2];
+        parameter[0] = new SqlParameter("@Valor", IdResultado);
+        parameter[1] = new SqlParameter("@Dpto", Dpto);
+        ds = SqlHelper.ExecuteScalar(conn, "SP_ValorResultado", parameter).ToString();
+      }
+      catch (Exception ex)
+      {
+        System.Diagnostics.Debug.WriteLine($"Error en InsertarResultado: {ex.Message}");
+      }
+      conn.Close();
+      return ds;
+    }
+
+    public static String Eliminar(String id)
+    {
+      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
+      String ds = "";
+      try
+      {
+        SqlParameter[] parameter = new SqlParameter[1];
+        parameter[0] = new SqlParameter("@Id_Dpto", id);
+        ds = SqlHelper.ExecuteScalar(conn, "SP_Eliminar", parameter).ToString();
+      }
+      catch (Exception ex)
+      {
+        System.Diagnostics.Debug.WriteLine($"Error en Eliminar: {ex.Message}");
+      }
+      conn.Close();
+      return ds;
+    }
+
+    // ============================================================
+    // MÉTODO CORREGIDO PARA REGISTRAR PREGUNTAS POR DEPARTAMENTO
+    // ============================================================
+    public static string MetodoAutoRegistroPreguntas(String Nombre, String Fecha, string ID)
+    {
+      SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
+      string ds = "0";
 
       try
       {
-        // MÓDULOS
-        if (ModulosCalidadIngenieria.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "1"));
-        if (ModulosProduccion.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "2"));
-        if (ModulosSCO.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "3"));
-        if (ModulosMantenimiento.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "4"));
-        if (ModulosGerencia.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "5"));
+        // Obtener preguntas de Encuesta_Temp
+        DataSet getpreguntas = GetInfoEncuesta.ObtenerPreguntasDeEncuestaTemp(Nombre, Fecha);
 
-        // INDUSTRIAL
-        if (IndustrialCalidad.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "6"));
-        if (IndustrialIngenieria.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "7"));
-        if (IndustrialMantenimiento.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "8"));
-        if (IndustrialToolRoom.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "9"));
-        if (IndustrialSCO.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "10"));
-        if (IndustrialProduccion.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "11"));
-        if (IndustrialGerencia.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "12"));
-        if (IndustrialRH.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "13"));
+        if (getpreguntas == null || getpreguntas.Tables.Count == 0 || getpreguntas.Tables[0].Rows.Count == 0)
+        {
+          System.Diagnostics.Debug.WriteLine($"No hay preguntas para la encuesta: {Nombre}");
+          conn.Close();
+          return "0";
+        }
 
-        // GENERALES
-        if (GeneralFinanzas.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "14"));
-        if (GeneralGerencia.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "15"));
-        if (GeneralRH.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "16"));
-        if (GeneralSistemas.Equals("1")) resultados.Add(MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, "17"));
+        int registrosInsertados = 0;
+        int registrosExistentes = 0;
 
-        return resultados.Any(r => r == "1") ? "1" : "0";
+        foreach (DataRow dr in getpreguntas.Tables[0].Rows)
+        {
+          string pregunta = dr[0].ToString();
+
+          // Verificar si ya existe esta pregunta para este departamento
+          string checkQuery = @"SELECT COUNT(1) FROM Preguntas 
+                                         WHERE Pregunta = @Pregunta 
+                                         AND Nombre = @Nombre 
+                                         AND Id_Dpto = @Id_Dpto 
+                                         AND UPPER(Fecha_Alta) = UPPER(@Fecha)";
+
+          SqlParameter[] checkParams = new SqlParameter[4];
+          checkParams[0] = new SqlParameter("@Pregunta", pregunta);
+          checkParams[1] = new SqlParameter("@Nombre", Nombre);
+          checkParams[2] = new SqlParameter("@Id_Dpto", Convert.ToInt32(ID));
+          checkParams[3] = new SqlParameter("@Fecha", Fecha);
+
+          int existe = Convert.ToInt32(SqlHelper.ExecuteScalar(conn, CommandType.Text, checkQuery, checkParams));
+
+          if (existe == 0)
+          {
+            // Insertar usando consulta directa
+            string insertQuery = @"INSERT INTO Preguntas (Pregunta, Nombre, Fecha_Alta, Id_Dpto) 
+                                               VALUES (@Pregunta, @Nombre, @Fecha, @Id_Dpto)";
+
+            SqlParameter[] insertParams = new SqlParameter[4];
+            insertParams[0] = new SqlParameter("@Pregunta", pregunta);
+            insertParams[1] = new SqlParameter("@Nombre", Nombre);
+            insertParams[2] = new SqlParameter("@Fecha", Fecha);
+            insertParams[3] = new SqlParameter("@Id_Dpto", Convert.ToInt32(ID));
+
+            int resultado = SqlHelper.ExecuteNonQuery(conn, CommandType.Text, insertQuery, insertParams);
+            registrosInsertados += resultado;
+          }
+          else
+          {
+            registrosExistentes++;
+          }
+        }
+
+        conn.Close();
+        ds = (registrosInsertados > 0 || registrosExistentes > 0) ? "1" : "0";
+
+        System.Diagnostics.Debug.WriteLine($"Registros insertados para departamento {ID}: {registrosInsertados}. Ya existentes: {registrosExistentes}");
+        return ds;
+      }
+      catch (Exception ex)
+      {
+        System.Diagnostics.Debug.WriteLine($"Error en MetodoAutoRegistroPreguntas: {ex.Message}");
+        conn.Close();
+        return "0";
+      }
+    }
+
+    // ============================================================
+    // MÉTODO PRINCIPAL PARA ASIGNAR ENCUESTAS A DEPARTAMENTOS
+    // ============================================================
+    public static String InsertQuestionsFinal(
+        String NombreEncuesta,
+        String Fecha,
+        String ModulosCalidadIngenieria,
+        String ModulosProduccion,
+        String ModulosSCO,
+        String ModulosMantenimiento,
+        String ModulosGerencia,
+        String IndustrialCalidad,
+        String IndustrialIngenieria,
+        String IndustrialMantenimiento,
+        String IndustrialToolRoom,
+        String IndustrialSCO,
+        String IndustrialProduccion,
+        String IndustrialGerencia,
+        String IndustrialRH,
+        String GeneralFinanzas,
+        String GeneralGerencia,
+        String GeneralRH,
+        String GeneralSistemas)
+    {
+      try
+      {
+        List<string> departamentos = new List<string>();
+
+        // MÓDULOS (IDs 1-5)
+        if (ModulosCalidadIngenieria == "1") departamentos.Add("1");
+        if (ModulosProduccion == "1") departamentos.Add("2");
+        if (ModulosSCO == "1") departamentos.Add("3");
+        if (ModulosMantenimiento == "1") departamentos.Add("4");
+        if (ModulosGerencia == "1") departamentos.Add("5");
+
+        // INDUSTRIAL (IDs 6-13)
+        if (IndustrialCalidad == "1") departamentos.Add("6");
+        if (IndustrialIngenieria == "1") departamentos.Add("7");
+        if (IndustrialMantenimiento == "1") departamentos.Add("8");
+        if (IndustrialToolRoom == "1") departamentos.Add("9");
+        if (IndustrialSCO == "1") departamentos.Add("10");
+        if (IndustrialProduccion == "1") departamentos.Add("11");
+        if (IndustrialGerencia == "1") departamentos.Add("12");
+        if (IndustrialRH == "1") departamentos.Add("13");
+
+        // GENERALES (IDs 14-17)
+        if (GeneralFinanzas == "1") departamentos.Add("14");
+        if (GeneralGerencia == "1") departamentos.Add("15");
+        if (GeneralRH == "1") departamentos.Add("16");
+        if (GeneralSistemas == "1") departamentos.Add("17");
+
+        if (departamentos.Count == 0)
+        {
+          System.Diagnostics.Debug.WriteLine("No hay departamentos seleccionados");
+          return "0";
+        }
+
+        int totalExitosos = 0;
+
+        foreach (string idDpto in departamentos)
+        {
+          string resultado = MetodoAutoRegistroPreguntas(NombreEncuesta, Fecha, idDpto);
+          if (resultado == "1")
+          {
+            totalExitosos++;
+          }
+        }
+
+        return totalExitosos > 0 ? "1" : "0";
       }
       catch (Exception ex)
       {
@@ -290,94 +287,122 @@ namespace EncuestasMartinreaEstampados.Class
       }
     }
 
-    private static int ObtenerIdEncuestaPorNombreYMes(string nombre, string mes)
+    public static string AsignarEncuestaConPermisos(string nombreEncuesta, string mes, IEnumerable<string> departamentosIds, string numeroEmpleadoAdmin)
     {
-      using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString))
+      try
       {
-        conn.Open();
-        string query = "SELECT Id_Encuesta FROM Encuestas WHERE Nombre = @Nombre AND Fecha_Alta = @Mes";
-        using (SqlCommand cmd = new SqlCommand(query, conn))
+        string ids = string.Join(",", departamentosIds.Where(id => !string.IsNullOrWhiteSpace(id)));
+
+        if (string.IsNullOrWhiteSpace(nombreEncuesta) || string.IsNullOrWhiteSpace(mes) || string.IsNullOrWhiteSpace(ids))
         {
-          cmd.Parameters.AddWithValue("@Nombre", nombre);
-          cmd.Parameters.AddWithValue("@Mes", mes);
-          object result = cmd.ExecuteScalar();
-          return result != null ? Convert.ToInt32(result) : 0;
+          return "0";
         }
+
+        using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString))
+        {
+          SqlParameter[] parameters = new SqlParameter[4];
+          parameters[0] = new SqlParameter("@NombreEncuesta", nombreEncuesta);
+          parameters[1] = new SqlParameter("@Mes", mes);
+          parameters[2] = new SqlParameter("@DepartamentosIds", ids);
+          parameters[3] = new SqlParameter("@NumeroEmpleadoAdmin", string.IsNullOrWhiteSpace(numeroEmpleadoAdmin) ? DBNull.Value : (object)numeroEmpleadoAdmin);
+
+          object result = SqlHelper.ExecuteScalar(conn, "SP_AsignarEncuestaConPermisos", parameters);
+          return result == null ? "1" : result.ToString();
+        }
+      }
+      catch (Exception ex)
+      {
+        System.Diagnostics.Debug.WriteLine($"Error en AsignarEncuestaConPermisos: {ex.Message}");
+        return "0";
       }
     }
 
-    private static bool ExisteAsignacion(int idEncuesta, int idOpto)
+    public static string AsignarEncuestaDirecta(string nombreEncuesta, string mes, IEnumerable<string> departamentosIds)
     {
-      using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString))
+      try
       {
-        conn.Open();
-        string query = "SELECT COUNT(1) FROM EncuestaDepartamentos WHERE Id_Encuesta = @IdEncuesta AND Id_Opto = @IdOpto";
-        using (SqlCommand cmd = new SqlCommand(query, conn))
+        int totalExitosos = 0;
+
+        foreach (string idDpto in departamentosIds.Where(id => !string.IsNullOrWhiteSpace(id)))
         {
-          cmd.Parameters.AddWithValue("@IdEncuesta", idEncuesta);
-          cmd.Parameters.AddWithValue("@IdOpto", idOpto);
-          return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
+          string resultado = MetodoAutoRegistroPreguntas(nombreEncuesta, mes, idDpto);
+          if (resultado == "1")
+          {
+            totalExitosos++;
+          }
         }
+
+        return totalExitosos > 0 ? "1" : "0";
+      }
+      catch (Exception ex)
+      {
+        System.Diagnostics.Debug.WriteLine($"Error en AsignarEncuestaDirecta: {ex.Message}");
+        return "0";
       }
     }
 
-    private static bool InsertarAsignacion(int idEncuesta, int idOpto, string mes)
+    // ============================================================
+    // MÉTODO PARA OBTENER DEPARTAMENTOS ASIGNADOS
+    // ============================================================
+    public static List<int> ObtenerDepartamentosAsignados(string nombreEncuesta, string mes)
     {
-      using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString))
+      List<int> departamentos = new List<int>();
+
+      try
       {
-        conn.Open();
-        string query = @"INSERT INTO EncuestaDepartamentos 
-                       (Id_Encuesta, Id_Opto, Mes, FechaAsignacion) 
-                       VALUES (@IdEncuesta, @IdOpto, @Mes, GETDATE())";
-        using (SqlCommand cmd = new SqlCommand(query, conn))
+        SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
+
+        string query = @"SELECT DISTINCT Id_Dpto 
+                                FROM Preguntas 
+                                WHERE Nombre = @Nombre 
+                                AND UPPER(Fecha_Alta) = UPPER(@Mes)";
+
+        SqlParameter[] parameters = new SqlParameter[2];
+        parameters[0] = new SqlParameter("@Nombre", nombreEncuesta);
+        parameters[1] = new SqlParameter("@Mes", mes);
+
+        DataSet ds = SqlHelper.ExecuteDataset(conn, CommandType.Text, query, parameters);
+
+        if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
         {
-          cmd.Parameters.AddWithValue("@IdEncuesta", idEncuesta);
-          cmd.Parameters.AddWithValue("@IdOpto", idOpto);
-          cmd.Parameters.AddWithValue("@Mes", mes);
-          return cmd.ExecuteNonQuery() > 0;
+          foreach (DataRow row in ds.Tables[0].Rows)
+          {
+            departamentos.Add(Convert.ToInt32(row["Id_Dpto"]));
+          }
         }
+
+        conn.Close();
       }
+      catch (Exception ex)
+      {
+        System.Diagnostics.Debug.WriteLine($"Error en ObtenerDepartamentosAsignados: {ex.Message}");
+      }
+
+      return departamentos;
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-    //*******************************************************************
-    //DUPLICATE METOD FOR INSERT DATA
-    public static String InsertDatas2(String _Dpto, String _Name, String _Date, String _Pregunta)//D2XX
+    // ============================================================
+    // MÉTODO DUPLICADO PARA COMPATIBILIDAD
+    // ============================================================
+    public static String InsertDatas2(String _Dpto, String _Name, String _Date, String _Pregunta)
     {
-      //Creacion de instacia de conexion
       SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["ConexionEncuesta"].ConnectionString);
       String ds = "";
       try
       {
-        //Parametros para Store Procedure
         SqlParameter[] parameter = new SqlParameter[4];
         parameter[0] = new SqlParameter("@Pregunta", _Pregunta);
         parameter[1] = new SqlParameter("@Nombre", _Name);
         parameter[2] = new SqlParameter("@Fecha", _Date);
         parameter[3] = new SqlParameter("@Id_Dpto", _Dpto);
-        //Peticion de datos a Store procedure
         ds = SqlHelper.ExecuteScalar(conn, "SP_SetEncuesta", parameter).ToString();
       }
       catch (Exception ex)
       {
-        //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "CL_proc.ReadData.GetDestinos-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
+        System.Diagnostics.Debug.WriteLine($"Error en InsertDatas2: {ex.Message}");
       }
       conn.Close();
       return ds;
-
     }
   }
-
 }

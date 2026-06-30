@@ -1,157 +1,594 @@
-@model IEnumerable<EncuestasMartinreaEstampados.Models.items>
-@using System;
-@using System.Collections.Generic;
-@using System.Data;
-@using System.Linq;
-@using System.Web;
-@using System.Web.Mvc;
-@using System.Web.Security;
-@using EncuestasMartinreaEstampados.Class;
-
-<environment names="Development">
-  <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.css")" />
-  <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.css")" />
-  <link rel="stylesheet" href="@Url.Content("~/css/animate.css")" />
-  <link rel="stylesheet" href="@Url.Content("~/css/style.css")" />
-</environment>
-<environment names="Staging,Production">
-  <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.min.css")" />
-  <link rel="stylesheet" href="@Url.Content("~/lib/font-awesome/css/font-awesome.min.css")" />
-  <link rel="stylesheet" href="@Url.Content("~/css/animate.css")" />
-  <link rel="stylesheet" href="@Url.Content("~/css/style.css")" asp-append-version="true" />
-</environment>
-<environment names="Development,Staging,Productio">
-  <link rel="stylesheet" href="@Url.Content("~/lib/sweetalert/dist/sweetalert.css")" />
-</environment>
+@using System.Data
+@using EncuestasMartinreaEstampados.Class
+@{
+  ViewBag.Title = "Reporte Específico";
+}
 
 <style>
-  .dropdown-menu-scrollable {
-    max-height: 300px;
-    overflow-y: auto;
-    overflow-x: hidden;
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 10pt;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 20px;
   }
 
-    .dropdown-menu-scrollable::-webkit-scrollbar {
-      width: 8px;
+  .wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+
+  .header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+  }
+
+    .header h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
     }
 
-    .dropdown-menu-scrollable::-webkit-scrollbar-track {
-      background: #f1f1f1;
-      border-radius: 4px;
+    .header p {
+      margin: 5px 0 0 0;
+      opacity: 0.9;
+      font-size: 12px;
     }
 
-    .dropdown-menu-scrollable::-webkit-scrollbar-thumb {
-      background: #888;
-      border-radius: 4px;
+  .filters-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    margin-bottom: 20px;
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 200px;
+  }
+
+    .filter-group label {
+      font-weight: 600;
+      color: #333;
+      font-size: 12px;
+      min-width: 90px;
+      margin: 0;
     }
 
-      .dropdown-menu-scrollable::-webkit-scrollbar-thumb:hover {
-        background: #555;
+  /* ===== DROPDOWN PERSONALIZADO ===== */
+  .custom-dropdown {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    max-width: 300px;
+  }
+
+    .custom-dropdown .dropdown-toggle {
+      width: 100%;
+      padding: 8px 12px;
+      background: white;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+      color: #333;
+      font-weight: 500;
+    }
+
+      .custom-dropdown .dropdown-toggle:hover {
+        border-color: #1ab394;
       }
+
+      .custom-dropdown .dropdown-toggle.selected {
+        border-color: #28a745;
+        background: #f0fff4;
+      }
+
+      .custom-dropdown .dropdown-toggle .arrow {
+        margin-left: 10px;
+        font-size: 10px;
+        color: #999;
+        transition: transform 0.3s ease;
+      }
+
+        .custom-dropdown .dropdown-toggle .arrow.open {
+          transform: rotate(180deg);
+        }
+
+    .custom-dropdown .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+      max-height: 250px;
+      overflow-y: auto;
+      margin-top: 5px;
+      padding: 5px 0;
+    }
+
+      .custom-dropdown .dropdown-menu.show {
+        display: block;
+      }
+
+      .custom-dropdown .dropdown-menu li {
+        list-style: none;
+      }
+
+        .custom-dropdown .dropdown-menu li a {
+          display: block;
+          padding: 8px 15px;
+          color: #333;
+          text-decoration: none;
+          font-size: 11px;
+          transition: background 0.2s ease;
+          cursor: pointer;
+        }
+
+          .custom-dropdown .dropdown-menu li a:hover {
+            background: #f0f0f0;
+          }
+
+          .custom-dropdown .dropdown-menu li a.selected-option {
+            background: #e8f5e9;
+            color: #28a745;
+            font-weight: 600;
+          }
+
+  /* ===== BOTONES ===== */
+  .btn-consultar {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 10px 30px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+  }
+
+    .btn-consultar:hover:not(:disabled) {
+      background: #218838;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(40,167,69,0.3);
+    }
+
+    .btn-consultar:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+  .btn-limpiar {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 6px 15px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+
+    .btn-limpiar:hover {
+      background: #5a6268;
+    }
+
+  /* ===== FILTROS APLICADOS ===== */
+  .selected-filters {
+    background: #e8f5e9;
+    padding: 12px 18px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    border-left: 4px solid #28a745;
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+    .selected-filters .label {
+      font-weight: 600;
+      color: #2c3e50;
+      font-size: 12px;
+    }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: white;
+  }
+
+  .badge-department {
+    background: #1ab394;
+  }
+
+  .badge-month {
+    background: #3498db;
+  }
+
+  .badge-encuesta {
+    background: #9b59b6;
+  }
+
+  .badge-pending {
+    background: #e74c3c;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @@media (max-width: 768px) {
+    .filters-container {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .filter-group {
+      flex-wrap: wrap;
+    }
+
+      .filter-group label {
+        min-width: 80px;
+      }
+
+    .custom-dropdown {
+      max-width: 100%;
+    }
+
+    .btn-consultar {
+      width: 100%;
+      justify-content: center;
+    }
+  }
 </style>
 
-<div class="ibox float-e-margins">
-  <div class="ibox-content">
-    <div class="col-sm-12">
-      <div class="btn-group">
-        @{
-          try
-          {
-            DataSet GetDpto = null;
-            GetDpto = GetInfoEncuesta.GetCargaDpto();
+<!-- ===== LIBRERÍAS ===== -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 
-            if (GetDpto != null)
+<div class="wrapper">
+  <!-- ===== HEADER ===== -->
+  <div class="header">
+    <h2>📊 REPORTE ESPECÍFICO</h2>
+    <p>Selecciona los filtros para generar el reporte de encuestas</p>
+  </div>
+
+  <!-- ===== FILTROS ===== -->
+  <div class="filters-container">
+    <!-- Departamento -->
+    <div class="filter-group">
+      <label>🏢 Departamento:</label>
+      <div class="custom-dropdown">
+        <button type="button" class="dropdown-toggle" id="btnDepartment">
+          <span id="selectedDepartmentText">Seleccionar...</span>
+          <span class="arrow">▼</span>
+        </button>
+        <ul class="dropdown-menu" id="departmentList">
+          @{
+            try
             {
-              if (GetDpto.Tables.Count > 0)
+              DataSet GetDpto = GetInfoEncuesta.GetCargaDpto();
+              if (GetDpto != null && GetDpto.Tables.Count > 0 && GetDpto.Tables[0].Rows.Count > 0)
               {
-                if (GetDpto.Tables[0].Rows.Count > 0)
+                foreach (DataRow row in GetDpto.Tables[0].Rows)
                 {
-                  <button data-toggle="dropdown" class="btn btn-primary dropdown-toggle">SELECCIONAR DEPARTAMENTO </button>
-                  <ul class="dropdown-menu dropdown-menu-scrollable">
-                    @foreach (DataRow row in GetDpto.Tables[0].Rows)
-                    {
-                      string id = row["Id_Dpto"].ToString();
-                      string dpto = row["Departamento"].ToString();
-                      <li><a class="dropdown-item" href='@Url.Action("Tabla", "EspecificReport", new { IdDpto =id })'>@dpto</a></li>
-                    }
-                  </ul>
+                  <li><a class="department-option" href="#" data-id="@row["Id_Dpto"]" data-name="@row["Departamento"]">@row["Departamento"]</a></li>
                 }
               }
             }
-            else
+            catch
             {
-              ViewBag.Message = "Recurso No Disponible";
+              <li><a href="#">Error al cargar</a></li>
             }
           }
-          catch (Exception ex)
-          {
-            //lst_destino.Visible = false;
-            //CL_proc.WriteData.Create_Error(ex.Message.ToString().Trim(), "ImprimirEtiquetaM.cmb.NumerosdeParte-" + ex.Source.ToString().Trim(), System.Net.Dns.GetHostName().ToString().Trim(), CL_proc.ReadData.GetUsername(System.Security.Principal.WindowsIdentity.GetCurrent().Name.ToString()));
-          }
-        }
+        </ul>
       </div>
     </div>
+
+    <!-- Mes -->
+    <div class="filter-group">
+      <label>📅 Mes:</label>
+      <div class="custom-dropdown">
+        <button type="button" class="dropdown-toggle" id="btnMonth">
+          <span id="selectedMonthText">Seleccionar...</span>
+          <span class="arrow">▼</span>
+        </button>
+        <ul class="dropdown-menu" id="monthList">
+          @foreach (var mes in new[] { "ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE" })
+          {
+            <li><a class="month-option" href="#" data-month="@mes">@mes</a></li>
+          }
+        </ul>
+      </div>
+    </div>
+
+    <!-- Encuesta (se muestra dinámicamente) -->
+    <div class="filter-group" id="encuestaFilterGroup" style="display:none;">
+      <label>📝 Encuesta:</label>
+      <div class="custom-dropdown">
+        <button type="button" class="dropdown-toggle" id="btnEncuesta">
+          <span id="selectedEncuestaText">Seleccionar...</span>
+          <span class="arrow">▼</span>
+        </button>
+        <ul class="dropdown-menu" id="encuestaList">
+          <li><a href="#">Cargando encuestas...</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Botón Consultar -->
+    <div class="filter-group" style="flex: 0 0 auto;">
+      <button id="btnConsultar" class="btn-consultar" disabled>
+        🔍 CONSULTAR
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== FILTROS APLICADOS ===== -->
+  <div id="selectedFilters" class="selected-filters">
+    <span class="label">✅ Filtros aplicados:</span>
+    <span id="filterDepartment"></span>
+    <span id="filterMonth"></span>
+    <span id="filterEncuesta"></span>
+    <button id="btnClearFilters" class="btn-limpiar">✖ Limpiar</button>
+  </div>
+
+  <!-- ===== INFORMACIÓN ADICIONAL ===== -->
+  <div style="background: #fff3cd; padding: 12px 18px; border-radius: 6px; border-left: 4px solid #ffc107; margin-top: 10px; display: none;" id="infoBox">
+    <span style="font-size: 11px; color: #856404;">
+      💡 Selecciona departamento, mes y encuesta para generar el reporte.
+    </span>
   </div>
 </div>
 
-<environment names="Development">
-  <script src="~/lib/jquery/dist/jquery.js"></script>
-  <script src="~/lib/Popper/popper.min.js"></script>
-  <script src="~/lib/bootstrap/dist/js/bootstrap.js"></script>
-  <script src="~/lib/metisMenu/dist/jquery.metisMenu.js"></script>
-  <script src="~/lib/slimScroll/jquery.slimscroll.js"></script>
-  <script src="~/lib/pace/pace.js"></script>
-  <script src="~/lib/wow/wow.min.js"></script>
-  <script src="~/js/script.js" asp-append-version="true"></script>
-</environment>
-
 <script>
-  $(document).ready(function () {
-    $('body').scrollspy({
-      target: '.navbar-fixed-top',
-      offset: 80
-    });
+    // ============================================================
+    // VARIABLES GLOBALES
+    // ============================================================
+    var selectedDepartment = '';
+    var selectedDepartmentName = '';
+    var selectedMonth = '';
+    var selectedEncuesta = '';
 
-    // Page scrolling feature
-    $('a.page-scroll').bind('click', function (event) {
-      var link = $(this);
-      $('html, body').stop().animate({
-        scrollTop: $(link.attr('href')).offset().top - 50
-      }, 500);
-      event.preventDefault();
-      $('#navbar').collapse('hide');
-    });
-  });
+    // ============================================================
+    // INICIALIZACIÓN
+    // ============================================================
+    $(document).ready(function () {
+        console.log('ReporteEspecifico cargado');
 
-  var cbpAnimatedHeader = (function () {
-    var docElem = document.documentElement,
-      header = document.querySelector('.navbar-default'),
-      didScroll = false,
-      changeHeaderOn = 200;
-    function init() {
-      window.addEventListener('scroll', function (event) {
-        if (!didScroll) {
-          didScroll = true;
-          setTimeout(scrollPage, 250);
+        // ==========================================================
+        // TOGGLE DROPDOWNS
+        // ==========================================================
+        $('.dropdown-toggle').click(function (e) {
+            e.stopPropagation();
+            var menu = $(this).siblings('.dropdown-menu');
+            // Cerrar otros dropdowns
+            $('.dropdown-menu').not(menu).removeClass('show');
+            $('.dropdown-toggle .arrow').not($(this).find('.arrow')).removeClass('open');
+            menu.toggleClass('show');
+            $(this).find('.arrow').toggleClass('open');
+        });
+
+        // Cerrar dropdowns al hacer clic fuera
+        $(document).click(function () {
+            $('.dropdown-menu').removeClass('show');
+            $('.dropdown-toggle .arrow').removeClass('open');
+        });
+
+        // ==========================================================
+        // SELECCIÓN DE DEPARTAMENTO
+        // ==========================================================
+        $(document).on('click', '.department-option', function (e) {
+            e.preventDefault();
+            selectedDepartment = $(this).data('id');
+            selectedDepartmentName = $(this).data('name');
+            $('#selectedDepartmentText').text(selectedDepartmentName);
+            $('#btnDepartment').addClass('selected');
+            $('.department-option').removeClass('selected-option');
+            $(this).addClass('selected-option');
+            $('#departmentList').removeClass('show');
+            $('#btnDepartment .arrow').removeClass('open');
+
+            // Resetear encuesta
+            resetEncuesta();
+            cargarEncuestas();
+            checkFilters();
+            mostrarInfo(false);
+        });
+
+        // ==========================================================
+        // SELECCIÓN DE MES
+        // ==========================================================
+        $(document).on('click', '.month-option', function (e) {
+            e.preventDefault();
+            selectedMonth = $(this).data('month');
+            $('#selectedMonthText').text(selectedMonth);
+            $('#btnMonth').addClass('selected');
+            $('.month-option').removeClass('selected-option');
+            $(this).addClass('selected-option');
+            $('#monthList').removeClass('show');
+            $('#btnMonth .arrow').removeClass('open');
+
+            // Resetear encuesta
+            resetEncuesta();
+            cargarEncuestas();
+            checkFilters();
+            mostrarInfo(false);
+        });
+
+        // ==========================================================
+        // SELECCIÓN DE ENCUESTA
+        // ==========================================================
+        $(document).on('click', '.encuesta-option', function (e) {
+            e.preventDefault();
+            selectedEncuesta = $(this).data('encuesta');
+            $('#selectedEncuestaText').text(selectedEncuesta);
+            $('#btnEncuesta').addClass('selected');
+            $('.encuesta-option').removeClass('selected-option');
+            $(this).addClass('selected-option');
+            $('#encuestaList').removeClass('show');
+            $('#btnEncuesta .arrow').removeClass('open');
+            checkFilters();
+            mostrarInfo(false);
+        });
+
+        // ==========================================================
+        // CONSULTAR
+        // ==========================================================
+        $('#btnConsultar').click(function () {
+            if (selectedDepartment && selectedMonth && selectedEncuesta) {
+                var url = '@Url.Action("Tabla", "EspecificReport")?IdDpto=' + selectedDepartment +
+                    '&Mes=' + encodeURIComponent(selectedMonth) +
+                    '&NombreEncuesta=' + encodeURIComponent(selectedEncuesta);
+                window.location.href = url;
+            }
+        });
+
+        // ==========================================================
+        // LIMPIAR FILTROS
+        // ==========================================================
+        $('#btnClearFilters').click(function () {
+            selectedDepartment = '';
+            selectedDepartmentName = '';
+            selectedMonth = '';
+            selectedEncuesta = '';
+
+            $('#selectedDepartmentText').text('Seleccionar...');
+            $('#selectedMonthText').text('Seleccionar...');
+            $('#selectedEncuestaText').text('Seleccionar...');
+            $('#btnDepartment').removeClass('selected');
+            $('#btnMonth').removeClass('selected');
+            $('#btnEncuesta').removeClass('selected');
+            $('.department-option, .month-option, .encuesta-option').removeClass('selected-option');
+            $('#selectedFilters').hide();
+            $('#btnConsultar').prop('disabled', true);
+            $('#encuestaFilterGroup').hide();
+            $('#encuestaList').html('<li><a href="#">Cargando encuestas...</a></li>');
+            mostrarInfo(true);
+        });
+
+        // ==========================================================
+        // FUNCIÓN PARA RESETEAR ENCUESTA
+        // ==========================================================
+        function resetEncuesta() {
+            selectedEncuesta = '';
+            $('#selectedEncuestaText').text('Seleccionar...');
+            $('#btnEncuesta').removeClass('selected');
+            $('#encuestaList').html('<li><a href="#">Cargando encuestas...</a></li>');
+            $('#encuestaFilterGroup').hide();
+            $('.encuesta-option').removeClass('selected-option');
         }
-      }, false);
-    }
-    function scrollPage() {
-      var sy = scrollY();
-      if (sy >= changeHeaderOn) {
-        $(header).addClass('navbar-scroll')
-      }
-      else {
-        $(header).removeClass('navbar-scroll')
-      }
-      didScroll = false;
-    }
-    function scrollY() {
-      return window.pageYOffset || docElem.scrollTop;
-    }
-    init();
-  })();
 
-  // Activate WOW.js plugin for animation on scroll
-  new WOW().init();
+        // ==========================================================
+        // FUNCIÓN PARA CARGAR ENCUESTAS (AJAX)
+        // ==========================================================
+        function cargarEncuestas() {
+            if (!selectedDepartment || !selectedMonth) {
+                return;
+            }
+
+            $('#encuestaFilterGroup').show();
+            $('#encuestaList').html('<li><a href="#">Cargando encuestas...</a></li>');
+
+            $.ajax({
+                url: '@Url.Action("GetEncuestasDisponibles", "EspecificReport")',
+                type: 'GET',
+                data: {
+                    IdDpto: selectedDepartment,
+                    Mes: selectedMonth
+                },
+                success: function (response) {
+                    if (response.success && response.data && response.data.length > 0) {
+                        var html = '';
+                        $.each(response.data, function (i, item) {
+                            html += '<li><a class="encuesta-option" href="#" data-encuesta="' +
+                                item.NombreEncuesta + '">' + item.NombreEncuesta +
+                                ' (' + item.TotalEmpleados + ' empleados)</a></li>';
+                        });
+                        $('#encuestaList').html(html);
+                    } else {
+                        $('#encuestaList').html('<li><a href="#">No hay encuestas disponibles</a></li>');
+                    }
+                    checkFilters();
+                },
+                error: function () {
+                    $('#encuestaList').html('<li><a href="#">Error al cargar encuestas</a></li>');
+                }
+            });
+        }
+
+        // ==========================================================
+        // FUNCIÓN PARA VERIFICAR FILTROS
+        // ==========================================================
+        function checkFilters() {
+            var allSelected = selectedDepartment && selectedMonth && selectedEncuesta;
+            $('#btnConsultar').prop('disabled', !allSelected);
+
+            if (allSelected) {
+                $('#selectedFilters').show();
+                $('#filterDepartment').html('<span class="badge badge-department">' + selectedDepartmentName + '</span>');
+                $('#filterMonth').html('<span class="badge badge-month">' + selectedMonth + '</span>');
+                $('#filterEncuesta').html('<span class="badge badge-encuesta">' + selectedEncuesta + '</span>');
+            } else if (selectedDepartment && selectedMonth) {
+                $('#selectedFilters').show();
+                $('#filterDepartment').html('<span class="badge badge-department">' + selectedDepartmentName + '</span>');
+                $('#filterMonth').html('<span class="badge badge-month">' + selectedMonth + '</span>');
+                $('#filterEncuesta').html('<span class="badge-pending">(Seleccione una encuesta)</span>');
+            } else if (selectedDepartment) {
+                $('#selectedFilters').show();
+                $('#filterDepartment').html('<span class="badge badge-department">' + selectedDepartmentName + '</span>');
+                $('#filterMonth').html('<span class="badge-pending">(Seleccione un mes)</span>');
+                $('#filterEncuesta').html('');
+            } else {
+                $('#selectedFilters').hide();
+            }
+        }
+
+        // ==========================================================
+        // FUNCIÓN PARA MOSTRAR INFO
+        // ==========================================================
+        function mostrarInfo(show) {
+            if (show) {
+                $('#infoBox').show();
+            } else {
+                $('#infoBox').hide();
+            }
+        }
+
+        // ==========================================================
+        // MOSTRAR INFO INICIAL
+        // ==========================================================
+        mostrarInfo(true);
+    });
 </script>

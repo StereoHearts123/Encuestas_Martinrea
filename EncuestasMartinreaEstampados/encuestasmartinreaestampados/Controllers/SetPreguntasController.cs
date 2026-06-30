@@ -59,8 +59,8 @@ namespace EncuestasMartinreaEstampados.Controllers
 
 
         string _IdRespuesta = formCollection["Id_respuesta"];
-        string Encuesta = formCollection["Name"];
-        string Fecha = formCollection["Fecha"];
+        string Encuesta = (formCollection["Name"] ?? "").Split(',').FirstOrDefault()?.Trim() ?? "";
+        string Fecha = (formCollection["Fecha"] ?? "").Split(',').FirstOrDefault()?.Trim() ?? "";
         
         String Sesion = Session["PswUser"].ToString();
         string Id_DptoOk = Session["Id_Dpto"].ToString();

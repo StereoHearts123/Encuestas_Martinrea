@@ -2,6 +2,8 @@
 @{
   Layout = null;
 }
+@using System.Web.Mvc
+@using System.Web.Mvc.Html
 
 <!DOCTYPE html>
 <html>
@@ -93,7 +95,7 @@
       @if (!ViewData.ModelState.IsValid)
       {
         <div class="alert alert-danger">
-          @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+          @Html.ValidationSummary()
         </div>
       }
 

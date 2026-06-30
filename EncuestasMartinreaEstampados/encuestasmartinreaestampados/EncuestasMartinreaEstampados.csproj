@@ -3939,9 +3939,15 @@
     <Content Include="tests\tests.html" />
     <Content Include="tests\timezone.html" />
     <Content Include="Views\Shared\prueba.html" />
-    <Content Include="Web.config" />
     <Content Include="Views\Sweet\Alert.cshtml" />
     <Content Include="yarn.lock" />
+    <Content Include="web.config" />
+    <None Include="web.Debug.config">
+      <DependentUpon>web.config</DependentUpon>
+    </None>
+    <None Include="web.Release.config">
+      <DependentUpon>web.config</DependentUpon>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\RouteConfig.cs" />
@@ -4980,12 +4986,6 @@
     <Content Include="Views\DatasInsert\Editar.cshtml" />
     <Content Include="Views\AsignarDepartamento\Asignar.cshtml" />
     <Content Include="Views\AsignarDepartamento\AsignarTabla.cshtml" />
-    <None Include="Web.Debug.config">
-      <DependentUpon>Web.config</DependentUpon>
-    </None>
-    <None Include="Web.Release.config">
-      <DependentUpon>Web.config</DependentUpon>
-    </None>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

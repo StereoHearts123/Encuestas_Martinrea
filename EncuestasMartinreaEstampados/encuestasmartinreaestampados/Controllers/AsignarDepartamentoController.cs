@@ -20,6 +20,12 @@ namespace EncuestasMartinreaEstampados.Controllers
 
     public ActionResult AsignarTabla(string NombreEncuesta)
     {
+      if (string.IsNullOrWhiteSpace(NombreEncuesta))
+      {
+        TempData["Error"] = "Seleccione una encuesta para asignar.";
+        return RedirectToAction("Asignar");
+      }
+
       if (ModelState.IsValid)
       {
         preguntas = new List<PreguntaEncuestas>();
@@ -57,10 +63,11 @@ namespace EncuestasMartinreaEstampados.Controllers
         }
         else
         {
-          ViewBag.Message = "Recurso No Disponible";
+          TempData["Error"] = "No se encontraron preguntas para la encuesta seleccionada.";
+          return RedirectToAction("Asignar");
         }
       }
-      return RedirectToAction("AsignarTabla", "AsignarDepartamento");
+      return RedirectToAction("Asignar");
     }
 
     [HttpPost]
